@@ -3557,6 +3557,32 @@
         "عرضت Microsoft استخدام شركة daa International لوكلاء مبنيين في Copilot Studio لدعم تخطيط مطار Gia Binh في فيتنام. تساعد الأدوات في تمثيل اختناقات حركة المسافرين ومقارنة أثر خيارات مثل عدد نقاط التفتيش، إلى جانب تنظيم معلومات التخطيط والتشغيل.",
         "تستخدم الشركة Work IQ لربط Copilot بمعرفة المشروعات والأعمال السابقة ضمن صلاحيات المستخدم. وطورت وكيلًا يحلل تعليقات المسافرين على الشبكات الاجتماعية لرصد أنماط تستحق التحقيق. تبقى النمذجة الهندسية والتوقعات تحت قيادة المختصين، وتخضع الحسابات والتقارير للتحقق البشري قبل اعتماد المشورة للعملاء."
       ]
+    },
+    {
+      "sourceId": "nvidia",
+      "sourceUrl": "https://blogs.nvidia.com/blog/gtc-washington-dc-justin-boitano-agents-security/",
+      "sourceTitle": "NVIDIA’s Justin Boitano: Building the Technology Foundation for Safe, Secure Agents",
+      "eventDate": "2026-12-01",
+      "publishedAt": "2026-12-02T01:29:44+03:00",
+      "title": "NVIDIA تربط OpenShell بوكلاء Claude المستضافين ذاتيًا وتوسع اختبار Groq لأمان الوكلاء",
+      "excerpt": "عرضت الشركة تكامل OpenShell مع Claude Managed Agents، فيما تقيّم CrowdStrike استخدام Groq 3 LPX لتسريع نماذج SafeMind الأمنية.",
+      "paragraphs": [
+        "عرضت NVIDIA وAnthropic تكامل بيئة OpenShell مع Claude Managed Agents عند استضافتها ذاتيًا، لمنح المؤسسات تحكمًا في وصول الوكلاء إلى الأنظمة والبيانات والخدمات. يركز التكامل على ضبط ما يستطيع الوكيل الوصول إليه وتنفيذه، بما يدعم متطلبات القطاعات المنظمة.",
+        "وأعلنت CrowdStrike أنها تقيّم Groq 3 LPX لتسريع الاستدلال في نماذج SafeMind الأمنية، مع توسيع تكامل Falcon Guardian مع OpenShell. تستهدف البنية تشغيل نماذج أمان بزمن استجابة منخفض لمراجعة تصرفات الوكلاء؛ ولا يعني التقييم الجاري اعتمادًا نهائيًا أو ضمانًا لمنع جميع التصرفات الضارة."
+      ]
+    },
+    {
+      "sourceId": "nvidia",
+      "sourceUrl": "https://blogs.nvidia.com/blog/ian-buck-gtc-dc-26/",
+      "sourceTitle": "NVIDIA’s Ian Buck: America’s SI Factories Are Being Built at Home, and Headed to Orbit",
+      "eventDate": "2026-12-01",
+      "publishedAt": "2026-12-02T01:29:44+03:00",
+      "title": "NVIDIA تقدم خادم Vera RTX PRO لأدوات الوكلاء وتعلن تعاونًا مع Cerebras في الاستدلال",
+      "excerpt": "يجمع الخادم معالجي Vera وثماني وحدات Blackwell RTX، ويشمل الإعلان توزيع أحمال الاستدلال عبر Dynamo ونظام Kyber Galaxy المخطط لإطلاقه إلى المدار في 2027.",
+      "paragraphs": [
+        "أعلنت NVIDIA خادم Vera RTX PRO لدعم أدوات الوكلاء ومعالجة بياناتهم، بتكوين يضم معالجي Vera وثماني وحدات Blackwell RTX. كما أعلنت تعاونًا مع Cerebras لتسريع استدلال الوكلاء، مع استخدام NVIDIA Dynamo لتوزيع العمل بين أنظمة الشركتين.",
+        "وكشفت الشركة عن Kyber Galaxy، وهو نظام Vera Rubin NVL72 أعيد تصميمه بالتعاون مع SpaceX للحوسبة المدارية، مع إطلاق مخطط في 2027. تربطه منصة Space Computing بمكتبات منها GeoNeMo وcuGeo وcuRF لمعالجة بيانات الأقمار الصناعية في المدار؛ وهذه خطة مستقبلية وليست خدمة مدارية متاحة حاليًا."
+      ]
     }
   ]
 }
