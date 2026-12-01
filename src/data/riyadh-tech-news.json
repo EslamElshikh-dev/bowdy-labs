@@ -3492,6 +3492,45 @@
       "sourceUrl": "https://blogs.nvidia.com/blog/local-ai-openshell-rtx-spark-gtc-dc/",
       "eventDate": "2026-12-01",
       "publishedAt": "2026-12-01T13:15:40+03:00"
+    },
+    {
+      "sourceId": "google-ai",
+      "sourceUrl": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/cellgemma/",
+      "sourceTitle": "CellGemma: Predicting cell responses to help accelerate cancer research",
+      "title": "جوجل تطلق CellGemma للتنبؤ باستجابة الخلايا ودعم أبحاث مقاومة علاجات السرطان",
+      "excerpt": "نموذج مفتوح مبني على Gemma 4 E4B يتيح فحص أدوية وأهداف جينية افتراضيًا على بطاقة رسومية واحدة، مع تجربة مخبرية أولية لدعم أبحاث العلاج المناعي.",
+      "paragraphs": [
+        "قدمت Google DeepMind نموذج CellGemma المفتوح للتنبؤ باستجابة الخلايا للأدوية والإشارات المناعية والتعديلات الجينية. يستند إلى بنية Gemma 4 E4B، وتقول الشركة إنه تدرب على أكثر من 564 مليون حالة خلوية ويمكن تشغيل الفحوص الافتراضية محليًا على بطاقة رسومية حديثة واحدة.",
+        "استخدم الباحثون تنبؤاته لترشيح أدوية ترفع ظهور هدف بروتيني على خلايا أورام مقاومة، ثم اختبروا المرشحات في المختبر مع خلايا CAR T المناعية. النتائج إثبات مبدئي في خلايا مزروعة، ولا تثبت فعالية علاج لدى المرضى. أُتيح النموذج بترخيص Apache 2.0 لدعم البحث واختيار التجارب الواعدة."
+      ],
+      "eventDate": "2026-12-01",
+      "publishedAt": "2026-12-01T20:14:35+03:00"
+    },
+    {
+      "sourceId": "deepmind",
+      "sourceUrl": "https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity/",
+      "sourceTitle": "Accurate scientific data curation and citation verification with Google Antigravity",
+      "title": "Google DeepMind تضيف أدوات لجمع بيانات الأبحاث والتحقق من الاستشهادات في Antigravity",
+      "excerpt": "تقدم إضافة Scientific Literature أدوات لاستخراج البيانات من الأوراق ومرفقاتها، وتدقيق وجود المراجع ومدى دعمها للادعاءات، مع عرض الأدلة داخل واجهات تفاعلية.",
+      "paragraphs": [
+        "أعلنت Google DeepMind أدوات جديدة ضمن إضافة Scientific Literature في Antigravity. تستخرج Dataset Curator البيانات من النصوص والجداول والأشكال والمرفقات، وتربط كل قيمة بموقعها في المصدر، مع واجهة لفحص النتائج وتصديرها إلى CSV أو Excel.",
+        "تفحص Citation Checker وجود المراجع ومدى دعم نصوصها للادعاءات المنسوبة إليها، وتعرض الأدلة بجوار المخطوط للمراجعة البشرية. وتساعد Paper Finder في جلب المواد المتاحة علنًا مع مراعاة حدود الطلبات. الأدوات متاحة الآن عبر سوق التخصيصات؛ ويظل الحكم على الادعاءات العلمية الدقيقة مسؤولية الباحث."
+      ],
+      "eventDate": "2026-12-01",
+      "publishedAt": "2026-12-01T20:14:35+03:00"
+    },
+    {
+      "sourceId": "openai",
+      "sourceUrl": "https://openai.com/index/openai-aws-reinvent-2026",
+      "sourceTitle": "OpenAI and AWS expand partnership at re:Invent",
+      "title": "OpenAI وAWS توسعان تكامل Daybreak وContinuum لمراجعة الثغرات واختبار إصلاحاتها",
+      "excerpt": "يشمل الإعلان وصول العملاء المؤهلين إلى نماذج أمنية عبر Bedrock، وتكاملًا مرتقبًا يربط أدلة قابلية الاستغلال بمراجعة الشيفرة واختبار التصحيحات في Codex.",
+      "paragraphs": [
+        "أعلنت OpenAI وAWS توسيع تعاونهما لإتاحة نماذج أمنية للعملاء المؤهلين عبر Amazon Bedrock. يشمل الوصول GPT-6 Cyber عبر Daybreak Red، وGPT-6 Sol وLuna عبر Daybreak Blue، بينما تصف الشركة GPT-6.2 Cyber بأنه قادم إلى Bedrock قريبًا.",
+        "وتعتزم الشركتان ربط AWS Continuum بـDaybreak لتحديد الثغرات القابلة للاستغلال استنادًا إلى مسارات الشبكة والصلاحيات في بيئة العميل. يستطيع المطور نقل النتائج وأدلتها إلى Codex، وتكييف التصحيح المقترح واختبار أثره قبل قرار الدمج. كما أُعلن برنامج هندسي مشترك لمساعدة المؤسسات على تشغيل تطبيقات الذكاء الاصطناعي في بيئات AWS الخاصة بها."
+      ],
+      "eventDate": "2026-12-01",
+      "publishedAt": "2026-12-01T20:14:35+03:00"
     }
   ]
 }
