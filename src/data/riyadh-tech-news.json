@@ -3531,6 +3531,19 @@
       ],
       "eventDate": "2026-12-01",
       "publishedAt": "2026-12-01T20:14:35+03:00"
+    },
+    {
+      "sourceId": "nvidia",
+      "sourceUrl": "https://blogs.nvidia.com/blog/aws-vera-rubin-general-availability-amazon-ec2-agentic-physical-ai/",
+      "sourceTitle": "NVIDIA and AWS Bring Vera Rubin to General Availability on Amazon EC2, Advancing Agentic and Physical AI",
+      "eventDate": "2026-12-01",
+      "title": "NVIDIA وAWS تتيحان Vera Rubin عمومًا على Amazon EC2 لتدريب النماذج وتشغيل الوكلاء",
+      "excerpt": "أصبحت خوادم ومثيلات EC2 P7 المبنية على Vera Rubin متاحة عمومًا، بينما تعمل الشركتان على تكاملات إضافية لمعالجات Vera وضبط صلاحيات الوكلاء عبر OpenShell.",
+      "paragraphs": [
+        "أعلنت NVIDIA الإتاحة العامة لخوادم Amazon EC2 P7-VeraRubin UltraServers ومثيلات P7-Rubin، بما يشمل أنظمة Vera Rubin NVL72. تستهدف البنية تدريب النماذج الكبيرة وضبطها وتشغيل الاستدلال، بما في ذلك نماذج التفكير وأحمال الوكلاء متعددة الخطوات.",
+        "وتعمل NVIDIA وAWS على إحضار بنية قائمة على Vera CPU لدعم بيئات الوكلاء وأدواتهم وتشغيل الشيفرة. كما تطوران دمج لغة سياسات الوصول Cedar في OpenShell لتحديد ما يسمح للوكلاء بالوصول إليه وتنفيذه. هذان المساران قيد العمل وفق الإعلان، بخلاف الإتاحة العامة المعلنة لمثيلات P7."
+      ],
+      "publishedAt": "2026-12-01T21:45:40+03:00"
     }
   ]
 }
