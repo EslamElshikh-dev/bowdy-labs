@@ -3401,6 +3401,97 @@
         "نشر فريق Hugging Face تقريره لخريف 2026 عن منظومة الذكاء الاصطناعي المفتوح، مستندًا إلى نشاط المنصة ومصادر بحثية. ووفق تحليله، شكّلت تطبيقات الوكلاء والأدوات وبنية MCP نحو 20% من تطبيقات Spaces الجديدة القابلة للتصنيف بين يناير وسبتمبر، مقابل 3% في 2024.",
         "ويشير التقرير إلى تضاعف حجم بيانات الروبوتات وبيانات التقييمات على المنصة خمس عشرة مرة خلال عام. كما يرصد تنافس النماذج المفتوحة في البرمجة واستخدام الأدوات، مع بقاء فجوات أكبر في بعض مهام البحث العلمي؛ لذلك لا تعني المنافسة في اختبار واحد تكافؤ القدرات عبر جميع الاستخدامات."
       ]
+    },
+    {
+      "sourceTitle": "NVIDIA Advances Wireless Networks as Platforms for Physical AI",
+      "title": "NVIDIA تتيح أدوات Aerial Sense لتحويل إشارات الشبكات اللاسلكية إلى بيانات استشعار",
+      "excerpt": "تقدم Aerial Sense أدوات مفتوحة لاستخلاص الحركة والموقع من إشارات الاتصالات، مع أمثلة لربط شبكات الجيل الخامس بتطبيقات الذكاء الاصطناعي الطرفي.",
+      "paragraphs": [
+        "أعلنت NVIDIA إتاحة Aerial Sense، وهي مجموعة مفتوحة من البرمجيات وأدوات التطوير والبيانات تساعد على استخدام إشارات شبكات الجيل الخامس لرصد الأجسام وتتبع حركتها ومواقعها دون إضافة رادار مخصص.",
+        "تضم المجموعة NeuralMTI لاكتشاف الأهداف المتحركة بالذكاء الاصطناعي. وعرضت الشركة مشروعات تجمع الاتصال والاستشعار والحوسبة الطرفية لدعم الروبوتات وإدارة المرافق، مع تطوير الأدوات أيضًا لتطبيقات الجيل السادس مستقبلًا."
+      ],
+      "sourceId": "nvidia",
+      "sourceUrl": "https://blogs.nvidia.com/blog/wireless-networks-physical-ai/",
+      "eventDate": "2026-12-01",
+      "publishedAt": "2026-12-01T13:15:40+03:00"
+    },
+    {
+      "sourceTitle": "NVIDIA GeoNeMo Helps Developers Build Agents to Speed Geospatial Intelligence from Earth to Orbit",
+      "title": "NVIDIA تقدم GeoNeMo لبناء نماذج ووكلاء لتحليل البيانات الجغرافية وصور الأقمار الصناعية",
+      "excerpt": "تجمع GeoNeMo أدوات للنماذج الجغرافية والوكلاء مع مكتبات مسرعة لمعالجة البيانات المكانية والرادارية، لدعم تطبيقات مثل مراقبة المحاصيل والاستجابة للكوارث.",
+      "paragraphs": [
+        "قدمت NVIDIA مجموعة GeoNeMo المفتوحة لمساعدة المطورين على بناء نماذج تأسيسية ووكلاء يتعاملون مع البيانات الجغرافية، من الأنظمة الأرضية إلى الأقمار الصناعية. وتشمل أدوات ومهارات للوكلاء ومكونات لضبط النماذج وتصميم التطبيقات.",
+        "تتضمن المجموعة مكتبتي cuGeo وcuRF لتسريع معالجة البيانات الجغرافية والرادارية. وتعرض الشركة استخدامها في تحليل صور الأقمار الصناعية ومتابعة الحرائق والمحاصيل والكوارث، فيما يستكشف شركاء خيارات تشغيلها سحابيًا وعلى الأجهزة الطرفية."
+      ],
+      "sourceId": "nvidia",
+      "sourceUrl": "https://blogs.nvidia.com/blog/geonemo-open-toolkit/",
+      "eventDate": "2026-12-01",
+      "publishedAt": "2026-12-01T13:15:40+03:00"
+    },
+    {
+      "sourceTitle": "Patients Move Closer to Better Treatments as NVIDIA and Healthcare Leaders Speed Research",
+      "title": "NVIDIA تكشف CodonFM وتطبيقات للوكلاء والروبوتات في البحث الطبي والمختبرات",
+      "excerpt": "تشمل الإعلانات نموذجًا مفتوحًا لتصميم التعليمات الجينية، ومساعدًا بحثيًا تطوره Verily، وأدوات لمحاكاة الروبوتات والتحكم المقيد في أجهزة المختبر.",
+      "paragraphs": [
+        "كشفت NVIDIA عن CodonFM، وهو نموذج مفتوح عبر BioNeMo يساعد الباحثين على تحسين التعليمات الجينية لإنتاج البروتينات. وعرضت استخدامات بحثية له في تصميم علاجات محتملة، إلى جانب تعاون مع ARPA-H يتيح أدوات Isaac for Healthcare لمحاكاة الروبوتات واختبارها.",
+        "وتطور Verily مساعدًا للبحث الطبي باستخدام NVIDIA Agent Toolkit، لجمع الأدلة واقتراح تغيّرات جينية تستحق الدراسة تحت صلاحيات الباحث. كما عرض شركاء ربط الوكلاء بأجهزة المختبر عبر بيئات OpenShell المعزولة، مع تسجيل الأنشطة وضبط الوصول إلى الأدوات والبيانات."
+      ],
+      "sourceId": "nvidia",
+      "sourceUrl": "https://blogs.nvidia.com/blog/healthcare-leaders-patients-better-treatments-speed-research/",
+      "eventDate": "2026-12-01",
+      "publishedAt": "2026-12-01T13:15:40+03:00"
+    },
+    {
+      "sourceTitle": "From Factory Floors to Farm Fields, Robots Take On the Heavy Lifting With NVIDIA Technologies",
+      "title": "NVIDIA تعرض تطبيقات للروبوتات في المصانع والزراعة والبناء مع أدوات Halos للسلامة",
+      "excerpt": "تربط تطبيقات الشركاء بين المحاكاة والنماذج العالمية والحوسبة الطرفية، فيما حصلت شريحة IGX Thor على شهادة مطابقة لمعيار السلامة IEC 61508.",
+      "paragraphs": [
+        "عرضت NVIDIA تطبيقات فعلية للذكاء الاصطناعي المادي في التصنيع والزراعة والبناء والرعاية الصحية، وأعلنت حصول شريحة IGX Thor على شهادة مطابقة IEC 61508 من TÜV Rheinland. وتجمع منصة Halos هذه الحوسبة الطرفية مع برمجيات السلامة وفحص الأنظمة.",
+        "تشمل الأمثلة تدريب سلوك روبوت Digit والتحقق منه في Isaac Lab وIsaac Sim، واستخدام نماذج Cosmos لتوليد بيانات ومحاكاة ظروف زراعية. كما تدمج Agility أدوات Halos وIGX Thor في نظام اكتشاف الأشخاص لروبوت Digit 5 لدعم توسيع تشغيله في المصانع والخدمات اللوجستية."
+      ],
+      "sourceId": "nvidia",
+      "sourceUrl": "https://blogs.nvidia.com/blog/america-safer-robots-grow-build-produce/",
+      "eventDate": "2026-12-01",
+      "publishedAt": "2026-12-01T13:15:40+03:00"
+    },
+    {
+      "sourceTitle": "NVIDIA Announces Model Risk Bench to Help Identify and Mitigate Safety Risks",
+      "title": "NVIDIA تقدم Model Risk Bench لتقييم مخاطر نماذج الذكاء الاصطناعي وقياس معالجتها",
+      "excerpt": "تجمع الحزمة تصنيفًا مشتركًا للمخاطر مع أدوات تقييم ومساهمات للتدريب اللاحق، وتشمل اختبارات للأمن السيبراني وحماية البيانات وسلوك الوكلاء.",
+      "paragraphs": [
+        "أعلنت NVIDIA حزمة Model Risk Bench لمساعدة المطورين والمؤسسات على تحديد مخاطر النماذج وتقييم وسائل الحد منها. وتستند إلى عمل مشترك مع Microsoft يصنف المخاطر في مجالات الأمن السيبراني وحماية البيانات والمحتوى والتفاعل البشري والتحيز.",
+        "تضم المبادرة مساهمات من شركاء لاختبار سلوكيات مثل استدعاء الأدوات الضار وتجاوز الصلاحيات والهروب من البيئات المعزولة، إضافة إلى بيانات وتطبيقات للتدريب اللاحق. ويهدف المسار إلى إعادة تقييم النموذج بعد المعالجة، مع اختبار الطلبات المشروعة للتحقق من احتفاظه بفائدته."
+      ],
+      "sourceId": "nvidia",
+      "sourceUrl": "https://blogs.nvidia.com/blog/open-model-risk-management-framework/",
+      "eventDate": "2026-12-01",
+      "publishedAt": "2026-12-01T13:15:40+03:00"
+    },
+    {
+      "sourceTitle": "NVIDIA Strengthens US Quantum Leadership With Groq 3 LPX Breakthrough in Quantum Error Correction",
+      "title": "NVIDIA توظف Groq 3 LPX لتصحيح الأخطاء الكمية وتعرض وكلاء لمعايرة المعالجات",
+      "excerpt": "توسع الشركة استخدام معالجات الاستدلال في فك ترميز الأخطاء الكمية، وتعرض تطبيقات لوكلاء يعتمدون على Ising وCUDA-Q QEC في المعايرة والتحقق من الشفرات.",
+      "paragraphs": [
+        "عرضت NVIDIA أبحاثًا تستخدم معالجات Groq 3 LPX، المصممة أصلًا للاستدلال، في فك ترميز الأخطاء الكمية. ويربط العمل بين حوسبة الذكاء الاصطناعي وأدوات CUDA-Q QEC لمعالجة الأخطاء التي تعيق بناء حواسيب كمية أكبر.",
+        "كما عرضت الشركة استخدام Atom Computing وكيلًا مبنيًا على عائلة نماذج NVIDIA Ising لأتمتة معايرة المعالجات الكمية. وتستخدم Unitary Foundation بدورها وكيلًا يستعين بأدوات CUDA-Q QEC للتحقق من شفرات تصحيح الأخطاء المقدمة من المجتمع."
+      ],
+      "sourceId": "nvidia",
+      "sourceUrl": "https://blogs.nvidia.com/blog/us-quantum-groq-3-lpx-error-correction/",
+      "eventDate": "2026-12-01",
+      "publishedAt": "2026-12-01T13:15:40+03:00"
+    },
+    {
+      "sourceTitle": "NVIDIA Local AI Systems Give America Private, Secure Access to Open Source Models, Agents and Operating Systems Running on Device",
+      "title": "NVIDIA توسع تشغيل الوكلاء محليًا عبر OpenShell وتدعم تجمعات من ثمانية أجهزة DGX Spark",
+      "excerpt": "تشمل التحديثات تكاملات لوكلاء سطح المكتب مع OpenShell، وتوسيع الربط عبر NVIDIA Sync، وخيارات Linux تجريبية لبعض حواسيب RTX Spark المحمولة.",
+      "paragraphs": [
+        "أعلنت NVIDIA تحديثات لتشغيل النماذج والوكلاء محليًا، تشمل دمج بيئة OpenShell المعزولة في تطبيقات سطح المكتب. ومن بينها وكيل ServiceNow Arc، بينما يستعد Perplexity Portable Computer لإتاحة نسخة تجريبية على Windows لاحقًا هذا الأسبوع.",
+        "تضيف تحديثات NVIDIA Sync دعم ربط ما يصل إلى ثمانية أجهزة DGX Spark لتشغيل نماذج مفتوحة أكبر محليًا. كما عرضت الشركة خيارات تجريبية لتشغيل Ubuntu وOmarchy على حواسيب RTX Spark المحمولة، مع اختلاف التوافق بحسب العتاد."
+      ],
+      "sourceId": "nvidia",
+      "sourceUrl": "https://blogs.nvidia.com/blog/local-ai-openshell-rtx-spark-gtc-dc/",
+      "eventDate": "2026-12-01",
+      "publishedAt": "2026-12-01T13:15:40+03:00"
     }
   ]
 }
