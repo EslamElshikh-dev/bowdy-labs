@@ -3583,6 +3583,19 @@
         "أعلنت NVIDIA خادم Vera RTX PRO لدعم أدوات الوكلاء ومعالجة بياناتهم، بتكوين يضم معالجي Vera وثماني وحدات Blackwell RTX. كما أعلنت تعاونًا مع Cerebras لتسريع استدلال الوكلاء، مع استخدام NVIDIA Dynamo لتوزيع العمل بين أنظمة الشركتين.",
         "وكشفت الشركة عن Kyber Galaxy، وهو نظام Vera Rubin NVL72 أعيد تصميمه بالتعاون مع SpaceX للحوسبة المدارية، مع إطلاق مخطط في 2027. تربطه منصة Space Computing بمكتبات منها GeoNeMo وcuGeo وcuRF لمعالجة بيانات الأقمار الصناعية في المدار؛ وهذه خطة مستقبلية وليست خدمة مدارية متاحة حاليًا."
       ]
+    },
+    {
+      "sourceId": "nvidia",
+      "sourceUrl": "https://blogs.nvidia.com/blog/gtc-washington-dc-kari-briski-open-models/",
+      "sourceTitle": "NVIDIA’s Kari Briski: Open Models Are Driving a ‘Fundamental Shift in Developing and Building Software’",
+      "eventDate": "2026-12-01",
+      "publishedAt": "2026-12-02T03:41:32+03:00",
+      "title": "NVIDIA تعلن Nemotron 4 لوكلاء البرمجة وتحدد موعدًا مرتقبًا لنموذج Nemotron 3.5 Decision",
+      "excerpt": "تخطط الشركة لبدء عائلة Nemotron 4 بإصدار Super في أوائل 2027، وتقول إن Nemotron 3.5 Decision سيُتاح في 15 ديسمبر لدعم قرارات الوكلاء.",
+      "paragraphs": [
+        "أعلنت NVIDIA عائلة Nemotron 4 الموجهة لوكلاء البرمجة والمؤسسات الذين ينفذون مهام طويلة، على أن تبدأ بإصدار Nemotron 4 Super في أوائل 2027. جاء الإعلان ضمن عرض تقني في GTC Washington، D.C. عن تخصيص النماذج المفتوحة وربطها بمعرفة المؤسسات وأدواتها.",
+        "وقدمت الشركة أيضًا Nemotron 3.5 Decision لمساعدة الوكلاء على اتخاذ القرارات، وحددت 15 ديسمبر 2026 موعدًا مرتقبًا لإتاحته. وأشارت إلى Kumo Transaction للتعامل مع البيانات المنظمة. هذه مواعيد وخطط أعلنتها NVIDIA؛ ولا يعني الإعلان أن الإصدارات المستقبلية متاحة للتنزيل الآن."
+      ]
     }
   ]
 }
