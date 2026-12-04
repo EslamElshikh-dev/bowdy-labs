@@ -60,7 +60,12 @@
 .rt-freelancers .rt-feature-jumps a:first-child { background: #c8f3d9; color: #163c2d; border-color: #c8f3d9; font-weight: 650; }
 .rt-freelancers .rt-feature-jumps a:hover { border-color: #c8f3d9; }
 .rt-freelancers .rt-feature-art { min-inline-size: 0; border: 1px solid #c1d7ce3d; padding: .4rem; border-radius: 3px; }
-.rt-freelancers .rt-feature-art .rt-art { min-height: clamp(12rem, 26vw, 23rem); }
+.rt-freelancers .rt-feature-art .rt-art {
+  inline-size: 100%;
+  aspect-ratio: auto;
+  min-height: clamp(12rem, 26vw, 23rem);
+}
+.rt-freelancers .rt-feature-art .rt-art-word { font-size: clamp(1.3rem, 2.5vw, 2.35rem); }
 .rt-freelancers .rt-feature-controls { margin-block: .5rem 1.25rem; }
 .rt-freelancers .rt-feature-controls .rt-reader-tools { margin-block: 0; }
 
