@@ -231,7 +231,7 @@ function magazineFeatureModel(article, language) {
   return {
     title: edition.title, description: edition.excerpt, path, language, alternatePath,
     active: "magazine", type: "article", shareImage: image, dateModified: modified, scripts,
-    styles: [...styles, "/assets/css/riyadh-tech-freelancers.css?v=20261204-1"],
+    styles: [...styles, "/assets/css/riyadh-tech-freelancers.css?v=20261204-2"],
     metaAuthor: magazine.name, mainEntity: { "@id": articleId }, schema: [periodical, editor, breadcrumbs, schema],
     head: `<meta property="article:published_time" content="${published}"><meta property="article:modified_time" content="${modified}"><meta property="article:section" content="${esc(category)}"><link rel="alternate" type="application/rss+xml" title="${magazine.name}" href="${magazine.path}feed.xml">`,
     body: `<div class="rt-magazine rt-article-page rt-freelancers rt-tone-${article.art}" data-motion="off" data-reader-theme="paper">
