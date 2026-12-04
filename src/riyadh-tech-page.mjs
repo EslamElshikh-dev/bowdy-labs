@@ -170,7 +170,107 @@ function articleEditorialCredit(article, url) {
   return { role: credit.role, person, text };
 }
 
-export function magazineArticleModel(article) {
+function readingProgress(label = "تقدم قراءة المقال") {
+  return `<div class="rt-reading-progress" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-reading-progress hidden><span></span></div>`;
+}
+
+function articleSharing(title, url, english = false) {
+  return `<div class="rt-sharing">
+    <strong>${english ? "Share this article" : "شارك الفكرة"}</strong>
+    <a href="https://wa.me/?text=${encodeURIComponent(title + "\n" + url)}" target="_blank" rel="noopener noreferrer">${english ? "WhatsApp" : "واتساب"}</a>
+    <a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}" target="_blank" rel="noopener noreferrer" lang="en">LinkedIn</a>
+    <button type="button" data-magazine-copy hidden>${english ? "Copy link" : "نسخ الرابط"}</button>
+    <span role="status" aria-live="polite" lang="ar" data-magazine-copy-status></span>
+  </div>`;
+}
+
+function magazineFeatureModel(article, language) {
+  const english = language === "en";
+  const edition = article.editions[language];
+  const published = articlePublishedAt(article);
+  const modified = articleModifiedAt(article);
+  const arabicPath = articlePath(article);
+  const alternatePath = { ar: arabicPath, en: `${arabicPath}en/` };
+  const path = alternatePath[language];
+  const url = `${site.url}${path}`;
+  const image = articleShareImage(article);
+  const category = english ? "Business" : article.categoryLabel;
+  const publication = english ? "Riyadh Tech Magazine" : magazine.name;
+  const date = english
+    ? new Intl.DateTimeFormat("en-SA", { dateStyle: "long", calendar: "gregory", timeZone: "Asia/Riyadh" }).format(new Date(published))
+    : formatDate(published);
+  const minutes = readingMinutes(edition);
+  const articleId = `${url}#article`;
+  const crumbsList = [
+    [english ? "Bowdy Labs" : site.nameAr, "/"],
+    [publication, magazine.path],
+    [category, sectionPath(article.category)],
+    [edition.title, path],
+  ];
+  const breadcrumbs = {
+    "@type": "BreadcrumbList", "@id": `${url}#breadcrumb`,
+    itemListElement: crumbsList.map(([name, link], index) => ({
+      "@type": "ListItem", position: index + 1, name, item: `${site.url}${link}`,
+    })),
+  };
+  const schema = {
+    "@type": "BlogPosting", "@id": articleId, headline: edition.title, description: edition.excerpt,
+    inLanguage: english ? "en" : "ar-SA", articleSection: category, datePublished: published, dateModified: modified,
+    mainEntityOfPage: { "@id": `${url}#webpage` }, isPartOf: { "@id": periodicalId },
+    author: { "@id": editorId }, publisher: { "@id": `${site.url}/#organization` },
+    image: { "@type": "ImageObject", url: `${site.url}${image}`, width: 1200, height: 630 },
+    wordCount: edition.wordCount,
+    citation: edition.sources.map(source => ({ "@type": "CreativeWork", ...source })),
+  };
+  const masthead = `<nav class="rt-crumbs" aria-label="${english ? "Breadcrumbs" : "مسار التنقل"}"><ol>
+    ${crumbsList.map(([name, link]) => `<li>${link === path
+      ? `<span aria-current="page">${esc(name)}</span>`
+      : `<a href="${link}">${esc(name)}</a>`}</li>`).join("")}
+  </ol></nav>
+  <div lang="ar" dir="rtl">${magazineNavigation({ active: article.category })}</div>`;
+  return {
+    title: edition.title, description: edition.excerpt, path, language, alternatePath,
+    active: "magazine", type: "article", shareImage: image, dateModified: modified, scripts,
+    styles: [...styles, "/assets/css/riyadh-tech-freelancers.css?v=20261204-1"],
+    metaAuthor: magazine.name, mainEntity: { "@id": articleId }, schema: [periodical, editor, breadcrumbs, schema],
+    head: `<meta property="article:published_time" content="${published}"><meta property="article:modified_time" content="${modified}"><meta property="article:section" content="${esc(category)}"><link rel="alternate" type="application/rss+xml" title="${magazine.name}" href="${magazine.path}feed.xml">`,
+    body: `<div class="rt-magazine rt-article-page rt-freelancers rt-tone-${article.art}" data-motion="off" data-reader-theme="paper">
+      <div class="container">${masthead}
+      ${readingProgress(english ? "Reading progress" : undefined)}
+      <article data-reading-article>
+        <div class="rt-feature-cover">
+          <header class="rt-feature-copy">
+            <div class="rt-feature-edition">
+              <a href="${magazine.path}">${publication}</a>
+              <nav aria-label="${english ? "Article language" : "لغة المقال"}">
+                <a href="${alternatePath.ar}" lang="ar" hreflang="ar"${english ? "" : ' aria-current="page"'}>العربية</a>
+                <a href="${alternatePath.en}" lang="en" hreflang="en"${english ? ' aria-current="page"' : ""}>English</a>
+              </nav>
+            </div>
+            <a class="rt-category" href="${sectionPath(article.category)}">${category}</a>
+            <h1>${esc(edition.title)}</h1>
+            <p class="rt-feature-deck">${esc(edition.excerpt)}</p>
+            <p class="rt-feature-date"><time datetime="${published}">${date}</time><span>${english ? `${minutes} min read` : `${minutes} د قراءة`}</span></p>
+            <nav class="rt-feature-jumps" aria-label="${english ? "In this article" : "في هذا المقال"}">
+              <a href="#${language}-profiles">${english ? "The ten profiles" : "الأسماء العشرة"}</a>
+              <a href="#${language}-sources">${english ? "The sources" : "مصادر الأرقام والأعمال"}</a>
+            </nav>
+          </header>
+          <div class="rt-feature-art" aria-hidden="true">${art(article, { featured: true })}</div>
+        </div>
+        <div class="rt-feature-controls" lang="ar" dir="rtl">${readerTools(article)}</div>
+        ${sourceChips(article)}
+        <div class="rt-prose rt-feature-paper">${edition.body}
+          ${articleSharing(edition.title, url, english)}
+        </div>
+      </article>
+      <div lang="ar" dir="rtl">${magazineFooter()}</div>
+    </div></div>`,
+  };
+}
+
+export function magazineArticleModel(article, language = "ar") {
+  if (article.editions) return magazineFeatureModel(article, language);
   const path = articlePath(article);
   const url = `${site.url}${path}`;
   const image = articleShareImage(article);
@@ -230,12 +330,12 @@ export function magazineArticleModel(article) {
     mainEntity: { "@id": `${url}#article` }, schema: [periodical, editor, article.automated ? autoEditor : null, breadcrumbSchema(article), schema, companies, ...(credit?.person ? [credit.person] : []), ...projectParts, ...projectImages],
     head: `<meta property="article:published_time" content="${published}"><meta property="article:modified_time" content="${modified}"><meta property="article:section" content="${article.categoryLabel}"><link rel="alternate" type="application/rss+xml" title="${magazine.name}" href="${magazine.path}feed.xml">`,
     body: `<div class="rt-magazine rt-article-page rt-tone-${article.art}" data-motion="off" data-reader-theme="paper"><div class="container">${crumbs(article)}${magazineNavigation({active:article.category})}<a class="rt-mini-masthead" href="${magazine.path}"><span>${magazine.name}</span><small>من باودي لابز</small></a>
-      <div class="rt-reading-progress" role="progressbar" aria-label="تقدم قراءة المقال" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-reading-progress hidden><span></span></div><article data-reading-article><div class="rt-article-hero"><header class="rt-article-head"><a class="rt-category" href="${sectionPath(article.category)}">${article.categoryLabel}</a><h1>${esc(article.title)}</h1><p class="rt-deck">${esc(article.excerpt)}</p>${article.disclosure ? `<p class="rt-promotional-disclosure" role="note"><strong>عن هذا الدليل</strong>${esc(article.disclosure)}</p>` : ""}<div class="rt-byline"><span class="rt-author-mark" aria-hidden="true">ر</span><div><a href="${authorHref}">${esc(author.name)}</a>${creditMarkup}<span>نُشر في المجلة <time datetime="${published}">${formatDate(published)}</time> · ${readingMinutes(article)} د قراءة</span></div></div>${readerTools(article)}${sourceChips(article)}${article.eventDate ? `<p class="rt-event-date">تاريخ الإعلان الأصلي: <time datetime="${article.eventDate}">${formatDate(article.eventDate)}</time></p>` : ""}</header>
+      ${readingProgress()}<article data-reading-article><div class="rt-article-hero"><header class="rt-article-head"><a class="rt-category" href="${sectionPath(article.category)}">${article.categoryLabel}</a><h1>${esc(article.title)}</h1><p class="rt-deck">${esc(article.excerpt)}</p>${article.disclosure ? `<p class="rt-promotional-disclosure" role="note"><strong>عن هذا الدليل</strong>${esc(article.disclosure)}</p>` : ""}<div class="rt-byline"><span class="rt-author-mark" aria-hidden="true">ر</span><div><a href="${authorHref}">${esc(author.name)}</a>${creditMarkup}<span>نُشر في المجلة <time datetime="${published}">${formatDate(published)}</time> · ${readingMinutes(article)} د قراءة</span></div></div>${readerTools(article)}${sourceChips(article)}${article.eventDate ? `<p class="rt-event-date">تاريخ الإعلان الأصلي: <time datetime="${article.eventDate}">${formatDate(article.eventDate)}</time></p>` : ""}</header>
       <figure class="rt-article-visual"><div class="rt-poster-heading"><span lang="en" dir="ltr">RIYADH TECH / JOURNAL</span>${magazineMark(article.art)}</div>${art(article, { featured: true })}<div class="rt-poster-foot"><span>${article.categoryLabel}</span><span lang="en">READ. THINK. CREATE.</span></div><figcaption>رسم توضيحي من مجلة رياض التقنية.</figcaption></figure></div>${article.automated ? `<p class="rt-auto-disclosure" role="note"><strong>نشر تلقائي</strong> ملخص أُعد ونُشر آليًا من مصدر رسمي، دون مراجعة بشرية قبل النشر. راجع الإعلان الأصلي للتفاصيل.</p>` : ""}
       <div class="rt-reading-layout"><aside class="rt-toc"><span class="rt-toc-kicker" lang="en">YOUR READING PATH</span><strong>في هذا الموضوع</strong><nav aria-label="محتويات المقال">${article.sections.map((s, i) => `<a href="#section-${i + 1}"><span>${String(i + 1).padStart(2, "0")}</span>${esc(s.title)}</a>`).join("")}<a href="#sources"><span>↗</span>${article.sources.length ? "المصادر والمراجع" : "عن هذا المقال"}</a></nav><a class="rt-toc-back" href="${magazine.path}">${arrow} كل موضوعات المجلة</a></aside>
       <div class="rt-prose"><div class="rt-takeaway"><span>الفكرة الأساسية</span><p>${esc(article.takeaway)}</p></div>${article.sections.map((section, index) => articleSection(article, section, index)).join("")}
       <section class="rt-sources" id="sources"><h2>${article.sources.length ? "المصادر والمراجع" : "عن هذا المقال"}</h2>${article.sources.length ? `<ol>${article.sources.map(s => `<li>${articleLink(s)}${s.date ? `<small>تاريخ المصدر: ${formatDate(s.date)}</small>` : ""}</li>`).join("")}</ol><p>${article.automated ? "تم جلب المصدر وإعداد الملخص آليًا في" : "تمت مراجعة الروابط والمعلومات في"} ${formatDate(article.sourcesReviewedAt ?? published)}. ${article.sourceNote ? esc(article.sourceNote) : article.kind === "news" ? (article.automated ? "ملخص آلي للإعلان الرسمي؛ وليس اختبار أداء مستقلًا أو مراجعة بشرية." : "هذا تلخيص تحريري للإعلان الرسمي مع قراءة المجلة؛ وليس اختبار أداء مستقلًا.") : "المقال شرح أصلي يستند إلى المرجع المذكور ويتضمن اقتراحات تطبيقية من المجلة."}</p>` : "<p>مقال أصلي من هيئة تحرير مجلة رياض التقنية. يقدم إطار عمل مقترحًا وأمثلة توضيحية، ولا يعرض نتائج دراسة أو تجربة عميل.</p>"}<a class="rt-correction" href="mailto:${site.email}?subject=${encodeURIComponent(`تصحيح مقال: ${article.title}`)}">اقترح تصحيحًا أو تحديثًا</a></section>
-      <div class="rt-sharing"><strong>شارك الفكرة</strong><a href="https://wa.me/?text=${encodeURIComponent(`${article.title}\n${url}`)}" target="_blank" rel="noopener noreferrer">واتساب</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}" target="_blank" rel="noopener noreferrer" lang="en">LinkedIn</a><button type="button" data-magazine-copy hidden>نسخ الرابط</button><span role="status" aria-live="polite" data-magazine-copy-status></span></div></div></div></article>
+      ${articleSharing(article.title, url)}</div></div></article>
       <section class="rt-related" aria-labelledby="rt-related-title"><div class="rt-section-head"><div><span class="rt-kicker">واصل القراءة</span><h2 id="rt-related-title">موضوعات تكمل الصورة<span>.</span></h2></div><a class="rt-link" href="${magazine.path}">كل المجلة ${arrow}</a></div><div class="rt-grid">${related.map(a => magazineCard(a)).join("")}</div></section>${neighborNavigation(neighbors)}${magazineFooter()}
     </div></div>`,
   };

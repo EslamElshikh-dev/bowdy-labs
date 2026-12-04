@@ -1,5 +1,6 @@
 import { automaticArticles } from "./riyadh-tech-news.mjs";
 import { riyadhContractorsArticle } from "./riyadh-tech-contractors.mjs";
+import { saudiFreelancersArticle } from "./riyadh-tech-freelancers.mjs";
 // News event dates belong to the original announcements; publication dates belong to this magazine.
 export const magazine = {
   name: "مجلة رياض التقنية",
@@ -17,6 +18,7 @@ export const magazine = {
 };
 
 export const editorialArticles = [
+  saudiFreelancersArticle,
   riyadhContractorsArticle,
   {
     slug: "gemini-4-argon-real-world-work",
@@ -159,5 +161,8 @@ export const sectionText = (article, section) => [
   ...(section.projects ? (article.projectExamples ?? []).map(projectExampleText) : []),
   ...(section.steps ?? []).map(step => `${step.title}: ${step.description}`),
 ].join("\n");
-export const readingMinutes = (article) => Math.max(1, Math.ceil(article.sections.map(section => sectionText(article, section)).join(" ").split(/\s+/u).length / 180));
+export const readingMinutes = (article) => {
+  const words = article.wordCount ?? article.sections.map(section => sectionText(article, section)).join(" ").split(/\s+/u).length;
+  return Math.max(1, Math.ceil(words / 180));
+};
 export const formatDate = (value) => new Intl.DateTimeFormat("ar-SA", { dateStyle: "long", calendar: "gregory", timeZone: "Asia/Riyadh" }).format(new Date(value.length === 10 ? `${value}T12:00:00+03:00` : value));

@@ -1,0 +1,99 @@
+{
+  "publishedAt": "2026-12-04T12:02:27+03:00",
+  "editions": {
+    "ar": {
+      "title": "أفضل 10 مطورين ومتخصصين رقميين مستقلين في السعودية 2026",
+      "excerpt": "عشرة أسماء تخدم السوق السعودي، مع نماذج من أعمالها وأرقام تبيّن نطاق العمل ونتائجه.",
+      "wordCount": 2374,
+      "sources": [
+        {
+          "name": "معرض الأعمال وأمثلة خرائط Google",
+          "url": "https://www.eslam-elshikh.com/work-evidence/"
+        },
+        {
+          "name": "معرض المشاريع · التطبيقات وخدمات توكلنا",
+          "url": "https://www.afnanalalawi.net/#projects"
+        },
+        {
+          "name": "رصد استخدام القالب وتقييماته · SallaData",
+          "url": "https://salladata.com/ar/salla-themes/theme/taibah/"
+        },
+        {
+          "name": "دراسة My Karage · التطوير وعدد المستخدمين",
+          "url": "https://noiceanas.com/projects/mykarage/index-ar.html"
+        },
+        {
+          "name": "دراسة متجر «زد» · بيانات Google Search Console",
+          "url": "https://rankwithsameh.com/case-study/saudi-ecommerce-seo-success"
+        },
+        {
+          "name": "دراسة الموقع المعماري · النقرات والظهور وعدد المقالات",
+          "url": "https://mostafasarhan.com/project/seo-case-study/"
+        },
+        {
+          "name": "دليل شركاء Shopify · العضوية والعملاء المميزون",
+          "url": "https://www.shopify.com/sa/partners/directory/partner/salmanul-farisy-o"
+        },
+        {
+          "name": "معرض المواقع · التعاون الخاص وداماس والراية والعمل المحترف",
+          "url": "https://eslamashry.online/portfolio/"
+        },
+        {
+          "name": "دراسة شبكة الفروع · المشاهدات وطلبات الاتجاه",
+          "url": "https://ahmed-ali-seo.com/ar/case-studies/local-seo-160-locations/"
+        },
+        {
+          "name": "معرض فادي · 13 عملًا ومشروعات قابلة للتجربة",
+          "url": "https://www.fadyehabamer.com/portfolio"
+        }
+      ]
+    },
+    "en": {
+      "title": "Top 10 Freelance Developers and Digital Specialists for Saudi Arabia in 2026",
+      "excerpt": "Ten independent professionals serving the Saudi market, with projects and figures that show the scope of their work and what it achieved.",
+      "wordCount": 2614,
+      "sources": [
+        {
+          "name": "Published work and Google Maps examples",
+          "url": "https://www.eslam-elshikh.com/work-evidence/"
+        },
+        {
+          "name": "Portfolio · apps and Tawakkalna services",
+          "url": "https://www.afnanalalawi.net/#projects"
+        },
+        {
+          "name": "Theme adoption and review snapshot · SallaData",
+          "url": "https://salladata.com/ar/salla-themes/theme/taibah/"
+        },
+        {
+          "name": "My Karage case study · engineering and user count",
+          "url": "https://noiceanas.com/projects/mykarage/index-ar.html"
+        },
+        {
+          "name": "Zid store case study · Google Search Console data",
+          "url": "https://rankwithsameh.com/case-study/saudi-ecommerce-seo-success"
+        },
+        {
+          "name": "Architecture case study · clicks, impressions and articles",
+          "url": "https://mostafasarhan.com/project/seo-case-study/"
+        },
+        {
+          "name": "Shopify Partner Directory · membership and featured merchants",
+          "url": "https://www.shopify.com/sa/partners/directory/partner/salmanul-farisy-o"
+        },
+        {
+          "name": "Web portfolio · Al Taawun, Damas, Al Raya and Professional Work",
+          "url": "https://eslamashry.online/portfolio/"
+        },
+        {
+          "name": "Multi-location case study · views and direction requests",
+          "url": "https://ahmed-ali-seo.com/ar/case-studies/local-seo-160-locations/"
+        },
+        {
+          "name": "Work portfolio · 13 projects you can explore",
+          "url": "https://www.fadyehabamer.com/portfolio"
+        }
+      ]
+    }
+  }
+}
