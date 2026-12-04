@@ -98,7 +98,7 @@ test("the magazine author, publication credit, institutional publisher and other
   assert.equal(node.creditText, "نشر المقال: خالد الهادي — ناشر ومهتم بالمحتوى العقاري والمقاولات العامة في الرياض");
   assert.equal(JSON.stringify(page.schema).includes("aggregateRating"), false);
   assert.equal(node.genre, "محتوى ترويجي");
-  const ordinary = magazineArticles.find(entry => entry.slug !== article.slug && !entry.automated);
+  const ordinary = magazineArticles.find(entry => entry.slug === "gemini-4-argon-real-world-work");
   const other = magazineArticleModel(ordinary);
   assert.deepEqual(other.styles, magazineStyles);
   assert.equal(other.body.includes("rt-project-example"), false);
