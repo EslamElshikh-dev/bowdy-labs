@@ -184,15 +184,53 @@ function articleSharing(title, url, english = false) {
   </div>`;
 }
 
-function freelancerReaderPoll(profiles, language) {
+const featureLocales = { ar: "ar-SA", en: "en-SA" };
+const freelancerStyles = [...styles, "/assets/css/riyadh-tech-freelancers.css?v=20261205-3"];
+const freelancerScripts = [...scripts, "/assets/js/riyadh-tech-freelancers-vote.js?v=20261205-2"];
+const pollCopy = {
+  ar: {
+    title: "تصويت الزوار",
+    intro: "هذا تصويت خاص بالزوار لمجلة رياض التقنية.",
+    about: "تتابع أخبار الذكاء الاصطناعي وتشرح النماذج والأدوات وتطبيقاتها العملية بالعربية.",
+    prompt: "اختر مطوّرًا واحدًا من القائمة",
+    rule: "صوت واحد لكل زائر",
+    resultsNote: "تظهر النتائج بعد التصويت.",
+    magazine: magazine.name,
+    shareAlt: "بطاقة تصويت الزوار لمجلة رياض التقنية مع صور وشعارات الأسماء العشرة.",
+  },
+  en: {
+    title: "Readers’ vote",
+    intro: "This is a readers’ vote from Riyadh Tech Magazine.",
+    about: "covers AI news and publishes Arabic explainers on models, tools, and practical applications.",
+    prompt: "Choose one of the ten developers",
+    rule: "One vote per visitor",
+    resultsNote: "Results appear after you vote.",
+    magazine: "Riyadh Tech Magazine",
+    shareAlt: "The Riyadh Tech readers’ vote card, with portraits and logos for all ten candidates.",
+  },
+};
+
+function freelancerPaths(article, suffix = "") {
+  const path = articlePath(article);
+  return { ar: path + suffix, en: path + "en/" + suffix };
+}
+
+function freelancerReaderPoll(article, language, standalone = false) {
   const english = language === "en";
-  const title = english ? "Readers’ poll" : "تصويت القرّاء";
-  const prompt = english ? "Choose one of the ten developers" : "اختر مطوّرًا واحدًا من القائمة";
-  const options = profiles.map(({ id, name }, index) => {
+  const edition = article.editions[language];
+  const copy = pollCopy[language];
+  const heading = standalone ? "h1" : "h2";
+  const votePath = freelancerPaths(article, "vote/")[language];
+  const shareUrl = site.url + votePath;
+  const shareTitle = `${copy.title} · ${edition.title}`;
+  const options = edition.profiles.map(({ id, name }, index) => {
     const value = id.slice(language.length + 1);
     return `<label class="rt-poll-choice">
       <input type="radio" name="candidate" value="${esc(value)}" required>
-      <span class="rt-poll-option-number" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>
+      <span class="rt-poll-avatar" aria-hidden="true">
+        <img src="/assets/img/riyadh-tech/freelancers-vote/${esc(value)}.webp" alt="" width="144" height="144" loading="lazy" decoding="async">
+        <span class="rt-poll-option-number">${String(index + 1).padStart(2, "0")}</span>
+      </span>
       <span class="rt-poll-option-content">
         <span class="rt-poll-option-name">${esc(name)}</span>
         <span class="rt-poll-option-result" data-vote-result hidden>
@@ -203,33 +241,82 @@ function freelancerReaderPoll(profiles, language) {
     </label>`;
   }).join("");
 
-  return `<section id="reader-poll" class="rt-reader-poll" aria-labelledby="reader-poll-title">
-    <details data-reader-poll>
-      <summary>
-        <svg class="rt-poll-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-          <rect x="3.5" y="3.5" width="17" height="17" rx="4"></rect><path d="m8 12 2.5 2.5 5.5-5.5"></path>
-        </svg>
-        <span class="rt-poll-heading">
-          <span id="reader-poll-title">${title}</span>
-          <span>${prompt}</span>
-        </span>
-        <svg class="rt-poll-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
-      </summary>
-      <form class="rt-poll-form" method="post">
-        <p class="rt-poll-notice">${english ? "One vote per browser. Results appear after you vote." : "صوت واحد لكل متصفح. تظهر النتائج بعد التصويت."}</p>
-        <fieldset class="rt-poll-options" disabled>
-          <legend class="rt-poll-legend">${prompt}</legend>
-          <div class="rt-poll-grid">${options}</div>
-        </fieldset>
-        <div class="rt-poll-actions">
-          <button type="submit" data-vote-submit disabled>${english ? "Confirm vote" : "تأكيد التصويت"}</button>
-          <button type="button" data-vote-retry hidden>${english ? "Try again" : "إعادة المحاولة"}</button>
-          <p class="rt-poll-status" role="status" data-vote-status></p>
-        </div>
-        <noscript><p>${english ? "Enable JavaScript to vote." : "فعّل JavaScript للمشاركة في التصويت."}</p></noscript>
-      </form>
-    </details>
+  return `<section id="reader-poll" class="rt-reader-poll" aria-labelledby="reader-poll-title" data-reader-poll>
+    <header class="rt-poll-header">
+      <svg class="rt-poll-mark" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <rect x="3.5" y="3.5" width="17" height="17" rx="4"></rect><path d="m8 12 2.5 2.5 5.5-5.5"></path>
+      </svg>
+      <div class="rt-poll-heading">
+        <${heading} id="reader-poll-title">${copy.title}</${heading}>
+        ${standalone ? `<p class="rt-poll-topic">${esc(edition.title)}</p>` : ""}
+        <p class="rt-poll-intro">${copy.intro}</p>
+        <p class="rt-poll-about"><a href="${magazine.path}">${copy.magazine}</a> ${copy.about}</p>
+      </div>
+    </header>
+    <form class="rt-poll-form" method="post">
+      <fieldset class="rt-poll-options" disabled>
+        <legend>${copy.prompt}</legend>
+        <p class="rt-poll-notice"><strong>${copy.rule}</strong> <span data-vote-results-note>${copy.resultsNote}</span></p>
+        <div class="rt-poll-grid">${options}</div>
+      </fieldset>
+      <div class="rt-poll-actions">
+        <button type="submit" data-vote-submit disabled>${english ? "Confirm vote" : "تأكيد التصويت"}</button>
+        <button type="button" data-vote-retry hidden>${english ? "Try again" : "إعادة المحاولة"}</button>
+        <p class="rt-poll-status" role="status" data-vote-status></p>
+      </div>
+      <noscript><p>${english ? "Enable JavaScript to vote." : "فعّل JavaScript للمشاركة في التصويت."}</p></noscript>
+    </form>
+    <div class="rt-poll-sharing" data-vote-share-url="${esc(shareUrl)}">
+      <p>${english ? "Share the vote" : "شارك التصويت"}</p>
+      <div class="rt-poll-sharing-actions">
+        <button type="button" data-vote-copy hidden>${english ? "Copy vote link" : "نسخ رابط التصويت"}</button>
+        <a href="https://wa.me/?text=${encodeURIComponent(shareTitle + "\n" + shareUrl)}" target="_blank" rel="noopener noreferrer">${english ? "WhatsApp" : "واتساب"}</a>
+        ${standalone
+          ? `<a href="${freelancerPaths(article)[language]}">${english ? "Read the feature" : "اقرأ المقال"}</a>`
+          : `<a href="${votePath}">${english ? "Open the vote page" : "افتح صفحة التصويت"}</a>`}
+        <span role="status" data-vote-copy-status></span>
+      </div>
+    </div>
   </section>`;
+}
+
+export function magazineFeaturePollModel(article, language) {
+  const english = language === "en";
+  const copy = pollCopy[language];
+  const edition = article.editions[language];
+  const articleRoute = freelancerPaths(article)[language];
+  const alternatePath = freelancerPaths(article, "vote/");
+  const path = alternatePath[language];
+  const breadcrumbs = [
+    { name: copy.magazine, path: magazine.path },
+    { name: edition.title, path: articleRoute },
+    { name: copy.title, path },
+  ];
+  const schema = {
+    "@type": "BreadcrumbList", "@id": site.url + path + "#breadcrumb",
+    itemListElement: breadcrumbs.map((item, index) => ({
+      "@type": "ListItem", position: index + 1, name: item.name, item: site.url + item.path,
+    })),
+  };
+  return {
+    title: `${copy.title} · ${edition.title}`,
+    description: `${copy.intro} ${copy.prompt}.`,
+    path, language, alternatePath, locales: featureLocales,
+    active: "magazine", type: "website", dateModified: articleModifiedAt(article),
+    styles: freelancerStyles, scripts: freelancerScripts,
+    shareImage: `/assets/og/riyadh-tech-freelancers-vote-${language}.png`, shareImageAlt: copy.shareAlt,
+    metaAuthor: magazine.name, schema: [periodical, schema],
+    head: `<link rel="alternate" type="application/rss+xml" title="${magazine.name}" href="${magazine.path}feed.xml">`,
+    body: `<div class="rt-magazine rt-article-page rt-freelancers rt-poll-page" data-motion="off"><div class="container">
+      <nav class="rt-crumbs" aria-label="${english ? "Breadcrumbs" : "مسار التنقل"}"><ol>
+        ${breadcrumbs.slice(0, -1).map(item => `<li><a href="${item.path}">${esc(item.name)}</a></li>`).join("")}
+        <li><span aria-current="page">${copy.title}</span></li>
+      </ol></nav>
+      <div lang="ar" dir="rtl">${magazineNavigation({ active: article.category })}</div>
+      ${freelancerReaderPoll(article, language, true)}
+      <div lang="ar" dir="rtl">${magazineFooter()}</div>
+    </div></div>`,
+  };
 }
 
 function magazineFeatureModel(article, language) {
@@ -237,9 +324,8 @@ function magazineFeatureModel(article, language) {
   const edition = article.editions[language];
   const published = articlePublishedAt(article);
   const modified = articleModifiedAt(article);
-  const arabicPath = articlePath(article);
-  const alternatePath = { ar: arabicPath, en: `${arabicPath}en/` };
-  const locales = { ar: "ar-SA", en: "en-SA" };
+  const alternatePath = freelancerPaths(article);
+  const locales = featureLocales;
   const path = alternatePath[language];
   const url = `${site.url}${path}`;
   const image = articleShareImage(article, language);
@@ -293,8 +379,8 @@ function magazineFeatureModel(article, language) {
   return {
     title: edition.title, description: edition.excerpt, path, language, alternatePath, locales,
     active: "magazine", type: "article", shareImage: image, shareImageAlt: imageAlt, dateModified: modified,
-    scripts: [...scripts, "/assets/js/riyadh-tech-freelancers-vote.js?v=20261205-1"],
-    styles: [...styles, "/assets/css/riyadh-tech-freelancers.css?v=20261205-2"],
+    scripts: freelancerScripts,
+    styles: freelancerStyles,
     metaAuthor: magazine.name, mainEntity: { "@id": articleId }, schema: [periodical, editor, breadcrumbs, schema, ranking],
     head: `<meta property="article:published_time" content="${published}"><meta property="article:modified_time" content="${modified}"><meta property="article:section" content="${esc(category)}"><link rel="alternate" type="application/rss+xml" title="${magazine.name}" href="${magazine.path}feed.xml">`,
     body: `<div class="rt-magazine rt-article-page rt-freelancers rt-tone-${article.art}" data-motion="off" data-reader-theme="paper">
@@ -318,7 +404,7 @@ function magazineFeatureModel(article, language) {
             <p class="rt-feature-deck">${esc(edition.excerpt)}</p>
             <nav class="rt-feature-jumps" aria-label="${english ? "In this article" : "في هذا المقال"}">
               <a href="#${language}-profiles">${english ? "The ten profiles" : "الأسماء العشرة"}</a>
-              <a href="#reader-poll" data-open-reader-poll>${english ? "Cast your vote" : "صوّت الآن"}</a>
+              <a href="#reader-poll">${english ? "Cast your vote" : "صوّت الآن"}</a>
               <a href="#${language}-sources">${english ? "The sources" : "مصادر الأرقام والأعمال"}</a>
             </nav>
           </header>
@@ -327,12 +413,12 @@ function magazineFeatureModel(article, language) {
             <figcaption><a href="${esc(image)}">${english ? "View the full-size card" : "عرض البطاقة بالحجم الكامل"} <span aria-hidden="true">↗</span></a></figcaption>
           </figure>
         </div>
-        ${freelancerReaderPoll(edition.profiles, language)}
         <div class="rt-feature-controls" lang="ar" dir="rtl">${readerTools(article)}</div>
         ${sourceChips(article)}
         <div class="rt-prose rt-feature-paper">${edition.body}
           ${articleSharing(edition.title, url, english)}
         </div>
+        ${freelancerReaderPoll(article, language)}
       </article>
       <div lang="ar" dir="rtl">${magazineFooter()}</div>
     </div></div>`,

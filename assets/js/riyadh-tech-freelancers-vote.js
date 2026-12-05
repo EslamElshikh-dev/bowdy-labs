@@ -14,12 +14,18 @@
     sending: "Recording your vote…",
     failed: "The poll couldn’t connect. Try again.",
     cookie: "Allow cookies for this site to record your vote.",
+    results: "Readers’ vote results",
+    copied: "Vote link copied.",
+    copyFailed: "Open the vote page to copy its address.",
     receipt: (name, total) => `Your vote for ${name} is recorded. Total votes ${total}.`,
   } : {
     loading: "جارٍ تحميل التصويت…",
     sending: "جارٍ تسجيل صوتك…",
     failed: "تعذّر الاتصال بالتصويت. حاول مرة أخرى.",
     cookie: "اسمح بملفات تعريف الارتباط لهذا الموقع لتسجيل صوتك.",
+    results: "نتائج تصويت الزوار",
+    copied: "تم نسخ رابط التصويت.",
+    copyFailed: "يمكنك نسخ الرابط من شريط العنوان في صفحة التصويت.",
     receipt: (name, total) => `صوتك مسجّل لـ${name}. إجمالي الأصوات ${total}.`,
   };
   const locale = english ? "en-SA" : "ar-SA";
@@ -51,7 +57,8 @@
       input.checked = input === picked;
     }
     voted = true;
-    form.querySelector(".rt-poll-notice").hidden = true;
+    fieldset.querySelector("legend").textContent = labels.results;
+    form.querySelector("[data-vote-results-note]").hidden = true;
     const name = picked.closest("label").querySelector(".rt-poll-option-name").textContent;
     status.textContent = labels.receipt(name, number.format(total));
   }
@@ -102,9 +109,34 @@
     if (ready && !voted && candidateId) request(candidateId);
   });
   retry.addEventListener("click", () => request());
-  poll.addEventListener("toggle", () => {
-    if (poll.open && !ready) request();
+
+  const share = poll.querySelector("[data-vote-share-url]");
+  const copy = share.querySelector("[data-vote-copy]");
+  if (navigator.clipboard?.writeText) {
+    copy.hidden = false;
+    copy.addEventListener("click", async () => {
+      const copyStatus = share.querySelector("[data-vote-copy-status]");
+      try {
+        await navigator.clipboard.writeText(share.dataset.voteShareUrl);
+        copyStatus.textContent = labels.copied;
+      } catch {
+        copyStatus.textContent = labels.copyFailed;
+      }
+    });
+  }
+
+  if (typeof IntersectionObserver === "function") {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        request();
+      }
+    }, { rootMargin: "160px 0px" });
+    observer.observe(poll);
+  } else {
+    request();
+  }
+  window.addEventListener("pageshow", event => {
+    if (event.persisted && ready) request();
   });
-  document.querySelector("[data-open-reader-poll]")?.addEventListener("click", () => { poll.open = true; });
-  if (location.hash === "#reader-poll") poll.open = true;
 })();
