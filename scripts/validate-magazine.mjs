@@ -6,12 +6,14 @@ import { magazine, magazineArticles, articlePath, articlePublishedAt, articleMod
 import { magazineExtraPageModels } from "../src/riyadh-tech-sections.mjs";
 import { magazineSections, sectionPath, sourcePath, articleSourceIds } from "../src/riyadh-tech-routing.mjs";
 import { newsSources } from "../src/riyadh-tech-news.mjs";
-import { esc } from "../src/riyadh-tech-page.mjs";
+import { esc, magazineFeaturePollModel } from "../src/riyadh-tech-page.mjs";
+import { saudiFreelancersArticle } from "../src/riyadh-tech-freelancers.mjs";
 import { site } from "../src/content.mjs";
 
 const root = join(dirname(dirname(fileURLToPath(import.meta.url))), "dist");
 const extraPages = magazineExtraPageModels();
-const routes = [magazine.path, ...magazineArticles.map(articlePath), ...extraPages.map(page => page.path)];
+const pollPages = Object.keys(saudiFreelancersArticle.editions).map(language => magazineFeaturePollModel(saudiFreelancersArticle, language));
+const routes = [magazine.path, ...magazineArticles.map(articlePath), ...extraPages.map(page => page.path), ...pollPages.map(page => page.path)];
 assert.equal(routes.length, new Set(routes).size, "unique magazine routes");
 const unindexed = new Set(extraPages.filter(page => !page.indexable).map(page => page.path));
 const sitemap = await readFile(join(root, "sitemap.xml"), "utf8");
@@ -29,7 +31,8 @@ for (const route of routes) {
   const html = await readFile(join(root, route.slice(1), "index.html"), "utf8");
   documents.set(route, html);
   assert.equal((html.match(/<h1(?:\s|>)/g) ?? []).length, 1, `${route}: exactly one H1`);
-  assert.ok(html.includes('<html lang="ar" dir="rtl">'), `${route}: Arabic RTL`);
+  const english = pollPages.some(page => page.path === route && page.language === "en");
+  assert.ok(html.includes(english ? '<html lang="en" dir="ltr">' : '<html lang="ar" dir="rtl">'), `${route}: correct language and direction`);
   assert.ok(html.includes(`<link rel="canonical" href="${site.url}${route}">`), `${route}: canonical`);
   assert.equal(sitemap.includes(`<loc>${site.url}${route}</loc>`), !unindexed.has(route), `${route}: sitemap matches indexing policy`);
   assert.equal(html.includes('content="noindex'), unindexed.has(route), `${route}: robots matches indexing policy`);
@@ -103,6 +106,22 @@ for (const article of magazineArticles.filter(item => item.slug === "saudi-freel
     assert.ok(html.includes(`<img src="${imagePath}" alt="${esc(edition.shareImageAlt)}" width="1200" height="630"`), `${route}: accessible heading cover`);
     await validateSocialImage(imagePath, route);
     assert.doesNotMatch(html, /(?:search-performance|class="search-table"|≈7,520|≈4,160|≈6,300)/u, `${route}: removed search reports`);
+    const pollPage = pollPages.find(page => page.language === language);
+    const pollUrl = site.url + pollPage.path;
+    const pollImage = site.url + pollPage.shareImage;
+    const pollHtml = documents.get(pollPage.path);
+    assert.ok(html.indexOf('id="reader-poll"') > html.indexOf('class="rt-sharing"'), `${route}: poll follows the article and its share controls`);
+    assert.ok(pollHtml.includes(`<meta property="og:url" content="${pollUrl}">`), `${pollPage.path}: standalone share URL`);
+    assert.notEqual(pollImage, image, `${pollPage.path}: standalone artwork`);
+    assert.ok(pollHtml.includes(`<meta property="og:image" content="${pollImage}">`), `${pollPage.path}: social image`);
+    assert.ok(pollHtml.includes(`<meta name="twitter:image" content="${pollImage}">`), `${pollPage.path}: X image`);
+    for (const page of [html, pollHtml]) {
+      const section = page.match(/<section id="reader-poll"[\s\S]*?<\/section>/)?.[0];
+      assert.ok(section?.includes(`data-vote-share-url="${pollUrl}"`), `${route}: share the ballot independently`);
+      const portraits = [...section.matchAll(/freelancers-vote\/([a-z0-9-]+)\.webp"/g)].map(match => match[1]);
+      assert.deepEqual(portraits, edition.profiles.map(profile => profile.id.slice(language.length + 1)), `${route}: ten portraits match the ballot choices`);
+      assert.ok(section.includes(language === "ar" ? "صوت واحد لكل زائر" : "One vote per visitor"), `${route}: reader vote rule`);
+    }
 
     const graphs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => JSON.parse(m[1])["@graph"] ?? []);
     const feature = graphs.find(node => node["@id"] === `${canonical}#article`);

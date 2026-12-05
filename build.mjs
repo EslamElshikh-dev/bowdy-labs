@@ -8,7 +8,8 @@ import { agentsPageModel } from "./src/agents-page.mjs";
 import { alarganCrmPage } from "./src/alargan-crm.mjs";
 import { magazine, magazineArticles, magazineUpdatedAt } from "./src/riyadh-tech-content.mjs";
 import { newsPolicy } from "./src/riyadh-tech-news.mjs";
-import { magazineIndexModel, magazineArticleModel, magazineFeed } from "./src/riyadh-tech-page.mjs";
+import { magazineIndexModel, magazineArticleModel, magazineFeaturePollModel, magazineFeed } from "./src/riyadh-tech-page.mjs";
+import { saudiFreelancersArticle } from "./src/riyadh-tech-freelancers.mjs";
 import { magazineExtraPageModels } from "./src/riyadh-tech-sections.mjs";
 import { generateMagazineShareImages } from "./src/riyadh-tech-images.mjs";
 import {
@@ -940,7 +941,11 @@ insights.forEach((item) => pages.push([`insights/${item.slug}/index.html`, insig
 const magazineArticlePages = magazineArticles.flatMap(article => article.editions
   ? Object.keys(article.editions).map(language => magazineArticleModel(article, language))
   : [magazineArticleModel(article)]);
-for (const model of magazineArticlePages) pages.push([`${model.path.slice(1)}index.html`, layout(model), true]);
+const magazinePollPages = Object.keys(saudiFreelancersArticle.editions)
+  .map(language => magazineFeaturePollModel(saudiFreelancersArticle, language));
+for (const model of [...magazineArticlePages, ...magazinePollPages]) {
+  pages.push([`${model.path.slice(1)}index.html`, layout(model), true]);
+}
 const magazineExtraPages = magazineExtraPageModels();
 magazineExtraPages.forEach(model => pages.push([`${model.path.slice(1)}index.html`, layout(model), model.indexable]));
 await Promise.all(pages.map(([path, content]) => output(path, content)));
@@ -950,7 +955,7 @@ await generateMagazineShareImages(dist);
 
 const routeFor = (file) => (file === "index.html" ? "/" : `/${file.replace(/index\.html$/, "")}`);
 const routes = pages.filter(([, , indexable]) => indexable).map(([file]) => routeFor(file));
-const magazineRouteDates = new Map([[magazine.path, magazineUpdatedAt.slice(0, 10)], ...magazineExtraPages.map(page => [page.path, magazineUpdatedAt.slice(0, 10)]), ...magazineArticlePages.map(page => [page.path, page.dateModified.slice(0, 10)])]);
+const magazineRouteDates = new Map([[magazine.path, magazineUpdatedAt.slice(0, 10)], ...magazineExtraPages.map(page => [page.path, magazineUpdatedAt.slice(0, 10)]), ...[...magazineArticlePages, ...magazinePollPages].map(page => [page.path, page.dateModified.slice(0, 10)])]);
 await output(
   "sitemap.xml",
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map((route) => `  <url><loc>${site.url}${route}</loc><lastmod>${magazineRouteDates.get(route) ?? "2026-08-16"}</lastmod><changefreq>${route === magazine.path ? "hourly" : "monthly"}</changefreq><priority>${route === "/" ? "1.0" : route === "/services/" || route === "/agents/" || route === magazine.path ? "0.9" : "0.8"}</priority></url>`).join("\n")}\n</urlset>\n`,
