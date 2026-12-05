@@ -54,6 +54,8 @@ Use Node.js 24 and run `npm ci --include=dev` before building or checking a fres
 
 Vercel runs `npm run build`, serves the generated `dist/` directory, and publishes production from the `main` branch at https://bowdylabs.com.
 
+The bilingual 2026 freelance feature shares a reader poll at `/api/riyadh-tech-freelancers-vote/`. Apply `scripts/riyadh-tech-freelancers-votes.sql` to the poll database and set `RIYADH_TECH_VOTE_DATABASE_URL` and `RIYADH_TECH_VOTE_SECRET` as server-side Vercel variables. The database role only needs `SELECT` and `INSERT` on the votes table. Use a separate database branch and signing secret for previews. Keep the production secret stable so readers retain access to their existing ballots.
+
 The npm `prebuild` lifecycle runs the same news preflight before any rendering, including on Vercel. This is a final content guard; it cannot make a push to an unprotected branch wait for GitHub Actions. GitHub and Vercel start independently for Git pushes. Protecting `main` and publishing via checked pull requests is what keeps invalid content out of production build attempts.
 
 ### Required repository settings

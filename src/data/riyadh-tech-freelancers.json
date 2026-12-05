@@ -1,6 +1,18 @@
 {
   "publishedAt": "2026-12-04T12:02:27+03:00",
   "modifiedAt": "2026-12-05T04:04:47+03:00",
+  "pollCandidates": [
+    "eslam-elshikh",
+    "afnan-alalawi",
+    "abdulaziz-alghamdi",
+    "anas-alhalabi",
+    "sameh-gamal",
+    "mostafa-sarhan",
+    "salmanul-farisy",
+    "eslam-ashry",
+    "ahmed-ali",
+    "fady-ehab-amer"
+  ],
   "editions": {
     "ar": {
       "title": "قائمة أفضل 10 مطورين مستقلين في السعودية 2026",
