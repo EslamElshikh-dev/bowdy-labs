@@ -290,7 +290,7 @@ function magazineFeatureModel(article, language) {
     url: `${url}?share=vote`,
     title: `${copy.title} · ${edition.title}`,
     description: `${copy.intro} ${copy.prompt}.`,
-    image: `/assets/og/riyadh-tech-freelancers-vote-${language}.png`,
+    image: `/assets/og/riyadh-tech-freelancers-vote-20261205-${language}.png`,
     imageAlt: copy.shareAlt,
   };
   const category = english ? "Business" : article.categoryLabel;
