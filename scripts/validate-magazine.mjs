@@ -6,14 +6,14 @@ import { magazine, magazineArticles, articlePath, articlePublishedAt, articleMod
 import { magazineExtraPageModels } from "../src/riyadh-tech-sections.mjs";
 import { magazineSections, sectionPath, sourcePath, articleSourceIds } from "../src/riyadh-tech-routing.mjs";
 import { newsSources } from "../src/riyadh-tech-news.mjs";
-import { esc, magazineFeaturePollModel } from "../src/riyadh-tech-page.mjs";
+import { esc } from "../src/riyadh-tech-page.mjs";
 import { saudiFreelancersArticle } from "../src/riyadh-tech-freelancers.mjs";
 import { site } from "../src/content.mjs";
 
 const root = join(dirname(dirname(fileURLToPath(import.meta.url))), "dist");
 const extraPages = magazineExtraPageModels();
-const pollPages = Object.keys(saudiFreelancersArticle.editions).map(language => magazineFeaturePollModel(saudiFreelancersArticle, language));
-const routes = [magazine.path, ...magazineArticles.map(articlePath), ...extraPages.map(page => page.path), ...pollPages.map(page => page.path)];
+const englishFeaturePath = articlePath(saudiFreelancersArticle) + "en/";
+const routes = [magazine.path, ...magazineArticles.map(articlePath), ...extraPages.map(page => page.path), englishFeaturePath];
 assert.equal(routes.length, new Set(routes).size, "unique magazine routes");
 const unindexed = new Set(extraPages.filter(page => !page.indexable).map(page => page.path));
 const sitemap = await readFile(join(root, "sitemap.xml"), "utf8");
@@ -31,7 +31,7 @@ for (const route of routes) {
   const html = await readFile(join(root, route.slice(1), "index.html"), "utf8");
   documents.set(route, html);
   assert.equal((html.match(/<h1(?:\s|>)/g) ?? []).length, 1, `${route}: exactly one H1`);
-  const english = pollPages.some(page => page.path === route && page.language === "en");
+  const english = route === englishFeaturePath;
   assert.ok(html.includes(english ? '<html lang="en" dir="ltr">' : '<html lang="ar" dir="rtl">'), `${route}: correct language and direction`);
   assert.ok(html.includes(`<link rel="canonical" href="${site.url}${route}">`), `${route}: canonical`);
   assert.equal(sitemap.includes(`<loc>${site.url}${route}</loc>`), !unindexed.has(route), `${route}: sitemap matches indexing policy`);
@@ -106,22 +106,36 @@ for (const article of magazineArticles.filter(item => item.slug === "saudi-freel
     assert.ok(html.includes(`<img src="${imagePath}" alt="${esc(edition.shareImageAlt)}" width="1200" height="630"`), `${route}: accessible heading cover`);
     await validateSocialImage(imagePath, route);
     assert.doesNotMatch(html, /(?:search-performance|class="search-table"|≈7,520|≈4,160|≈6,300)/u, `${route}: removed search reports`);
-    const pollPage = pollPages.find(page => page.language === language);
-    const pollUrl = site.url + pollPage.path;
-    const pollImage = site.url + pollPage.shareImage;
-    const pollHtml = documents.get(pollPage.path);
-    assert.ok(html.indexOf('id="reader-poll"') > html.indexOf('class="rt-sharing"'), `${route}: poll follows the article and its share controls`);
-    assert.ok(pollHtml.includes(`<meta property="og:url" content="${pollUrl}">`), `${pollPage.path}: standalone share URL`);
-    assert.notEqual(pollImage, image, `${pollPage.path}: standalone artwork`);
-    assert.ok(pollHtml.includes(`<meta property="og:image" content="${pollImage}">`), `${pollPage.path}: social image`);
-    assert.ok(pollHtml.includes(`<meta name="twitter:image" content="${pollImage}">`), `${pollPage.path}: X image`);
-    for (const page of [html, pollHtml]) {
-      const section = page.match(/<section id="reader-poll"[\s\S]*?<\/section>/)?.[0];
-      assert.ok(section?.includes(`data-vote-share-url="${pollUrl}"`), `${route}: share the ballot independently`);
-      const portraits = [...section.matchAll(/freelancers-vote\/([a-z0-9-]+)\.webp"/g)].map(match => match[1]);
-      assert.deepEqual(portraits, edition.profiles.map(profile => profile.id.slice(language.length + 1)), `${route}: ten portraits match the ballot choices`);
-      assert.ok(section.includes(language === "ar" ? "صوت واحد لكل زائر" : "One vote per visitor"), `${route}: reader vote rule`);
+    const shareUrl = canonical + "?share=vote";
+    const pollLink = shareUrl + "#reader-poll";
+    const shareViewPath = route + "vote-share/";
+    const pollHtml = await readFile(join(root, shareViewPath, "index.html"), "utf8");
+    const pollImagePath = `/assets/og/riyadh-tech-freelancers-vote-${language}.png`;
+    const pollTitle = language === "ar" ? "تصويت الزوار" : "Readers’ vote";
+    const pollImage = site.url + pollImagePath;
+    await validateSocialImage(pollImagePath, route);
+    assert.equal(pollHtml.split("<body>")[1], html.split("<body>")[1], `${route}: sharing serves the same full article and ballot`);
+    assert.ok(pollHtml.includes(`<link rel="canonical" href="${canonical}">`), `${route}: shared article canonical`);
+    assert.ok(pollHtml.includes('content="noindex, follow'), `${route}: share variant indexing policy`);
+    for (const alternate of [shareViewPath, route + "vote/", route + "?share=vote"]) {
+      assert.ok(!sitemap.includes(`<loc>${site.url}${alternate}</loc>`), `${alternate}: share links excluded from sitemap`);
     }
+    assert.ok(pollHtml.includes(`<meta property="og:url" content="${shareUrl}">`), `${route}: share identity survives fragment removal`);
+    for (const [attribute, prefix] of [["property", "og"], ["name", "twitter"]]) {
+      assert.ok(pollHtml.includes(`<meta ${attribute}="${prefix}:title" content="${pollTitle}`), `${route}: poll sharing title`);
+      assert.ok(pollHtml.includes(`<meta ${attribute}="${prefix}:image" content="${pollImage}">`), `${route}: poll social card`);
+    }
+    assert.ok(html.includes(`<meta property="og:url" content="${canonical}">`), `${route}: ordinary share identity`);
+    const section = html.match(/<section id="reader-poll"[\s\S]*?<\/section>/)?.[0];
+    assert.ok(section && html.indexOf(section) > html.indexOf('class="rt-sharing"'), `${route}: ballot is at the end of the feature`);
+    assert.ok(html.slice(html.indexOf(section) + section.length).trimStart().startsWith("</article>"), `${route}: poll closes the article`);
+    assert.ok(section.includes(`data-vote-share-url="${pollLink}"`), `${route}: copy targets the in-article vote`);
+    assert.ok(section.includes(`href="${pollLink}"`), `${route}: direct share link is usable without the clipboard API`);
+    const whatsapp = new URL(section.match(/href="(https:\/\/wa\.me\/[^"]+)"/)[1]);
+    assert.equal(whatsapp.searchParams.get("text").split("\n").at(-1), pollLink, `${route}: WhatsApp shares the anchored article`);
+    const portraits = [...section.matchAll(/freelancers-vote\/([a-z0-9-]+)\.webp"/g)].map(match => match[1]);
+    assert.deepEqual(portraits, edition.profiles.map(profile => profile.id.slice(language.length + 1)), `${route}: ten portraits match the ballot choices`);
+    assert.ok(section.includes(language === "ar" ? "صوت واحد لكل زائر" : "One vote per visitor"), `${route}: reader vote rule`);
 
     const graphs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => JSON.parse(m[1])["@graph"] ?? []);
     const feature = graphs.find(node => node["@id"] === `${canonical}#article`);

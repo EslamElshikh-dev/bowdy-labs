@@ -5,7 +5,24 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": true,
+  "routes": [
+    {
+      "src": "^(/riyadh-tech/saudi-freelance-developers-2026(?:/en)?)/$",
+      "has": [{ "type": "query", "key": "share", "value": "vote" }],
+      "dest": "$1/vote-share/"
+    }
+  ],
   "redirects": [
+    {
+      "source": "/riyadh-tech/saudi-freelance-developers-2026/vote/",
+      "destination": "/riyadh-tech/saudi-freelance-developers-2026/?share=vote#reader-poll",
+      "permanent": true
+    },
+    {
+      "source": "/riyadh-tech/saudi-freelance-developers-2026/en/vote/",
+      "destination": "/riyadh-tech/saudi-freelance-developers-2026/en/?share=vote#reader-poll",
+      "permanent": true
+    },
     {
       "source": "/pricing",
       "destination": "/contact/",

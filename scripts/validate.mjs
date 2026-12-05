@@ -74,10 +74,16 @@ for (const file of htmlFiles) {
   if (/<a[^>]+target="_blank"(?![^>]+rel="[^"]*noopener)/i.test(html)) {
     errors.push(`${name}: target=_blank link missing noopener`);
   }
-  if (title && titles.has(title)) errors.push(`${name}: duplicate title with ${titles.get(title)}`);
-  else if (title) titles.set(title, name);
-  if (canonical && canonicals.has(canonical)) errors.push(`${name}: duplicate canonical with ${canonicals.get(canonical)}`);
-  else if (canonical) canonicals.set(canonical, name);
+  // A poll share representation has the same title and canonical as its parent article.
+  const shareFile = "vote-share/index.html";
+  const isPollShare = name.endsWith("/" + shareFile) && robots.startsWith("noindex") &&
+    canonical === site.url + "/" + name.slice(0, -shareFile.length);
+  if (!isPollShare) {
+    if (title && titles.has(title)) errors.push(`${name}: duplicate title with ${titles.get(title)}`);
+    else if (title) titles.set(title, name);
+    if (canonical && canonicals.has(canonical)) errors.push(`${name}: duplicate canonical with ${canonicals.get(canonical)}`);
+    else if (canonical) canonicals.set(canonical, name);
+  }
   if (title && title.length > 86) warnings.push(`${name}: long title (${title.length})`);
   if (description && (description.length < 80 || description.length > 200)) {
     warnings.push(`${name}: description length ${description.length}`);

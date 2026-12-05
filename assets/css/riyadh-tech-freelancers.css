@@ -259,6 +259,7 @@
 .rt-freelancers .reference ul li { font-size: calc(.9rem * var(--rt-reader-scale, 1)); }
 .rt-freelancers .editorial-note { margin-block: 1rem; border-block-start: 1px solid var(--fp-line); padding-block-start: .8rem; }
 
+html:has(#reader-poll:target) { scroll-behavior: auto; }
 .rt-reader-poll {
   --poll-ink: #edf6f6;
   --poll-muted: #c1d4d5;
@@ -273,7 +274,6 @@
   box-shadow: 0 1.15rem 3rem #020a136b;
   color: var(--poll-ink);
 }
-.rt-poll-page .rt-reader-poll { max-inline-size: 69rem; margin-inline: auto; }
 .rt-poll-header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -290,13 +290,12 @@
   background: #c8efdf17;
   color: var(--poll-accent);
 }
-.rt-reader-poll .rt-poll-heading :is(h1, h2) {
+.rt-reader-poll .rt-poll-heading h2 {
   margin: 0;
   color: var(--poll-ink);
   font-size: clamp(1.65rem, 4vw, 2.75rem);
   line-height: 1.15;
 }
-.rt-poll-topic { margin: .35rem 0 0; color: #efd39a; font-size: clamp(1rem, 1.7vw, 1.2rem); font-weight: 700; }
 .rt-poll-intro { margin: .65rem 0 .2rem; font-size: 1rem; font-weight: 650; }
 .rt-poll-about { max-inline-size: 65ch; margin: 0; color: var(--poll-muted); line-height: 1.6; }
 .rt-poll-about a { color: var(--poll-accent); text-underline-offset: .2em; text-decoration: underline; }

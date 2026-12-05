@@ -8,7 +8,7 @@ import { agentsPageModel } from "./src/agents-page.mjs";
 import { alarganCrmPage } from "./src/alargan-crm.mjs";
 import { magazine, magazineArticles, magazineUpdatedAt } from "./src/riyadh-tech-content.mjs";
 import { newsPolicy } from "./src/riyadh-tech-news.mjs";
-import { magazineIndexModel, magazineArticleModel, magazineFeaturePollModel, magazineFeed } from "./src/riyadh-tech-page.mjs";
+import { magazineIndexModel, magazineArticleModel, magazineFeaturePollShareModel, magazineFeed } from "./src/riyadh-tech-page.mjs";
 import { saudiFreelancersArticle } from "./src/riyadh-tech-freelancers.mjs";
 import { magazineExtraPageModels } from "./src/riyadh-tech-sections.mjs";
 import { generateMagazineShareImages } from "./src/riyadh-tech-images.mjs";
@@ -239,6 +239,9 @@ function layout({
   locales = null,
   styles = [],
   scripts = [],
+  socialUrl = null,
+  socialTitle = null,
+  socialDescription = description,
   shareImage = site.shareImage,
   shareImageAlt = null,
   dateModified = "2026-08-16",
@@ -296,16 +299,16 @@ function layout({
   <meta property="og:locale" content="${(locale ?? (english ? "en-US" : "ar-SA")).replace("-", "_")}">
   <meta property="og:type" content="${type}">
   <meta property="og:site_name" content="${site.nameEn}">
-  <meta property="og:title" content="${esc(pageTitle)}">
-  <meta property="og:description" content="${esc(description)}">
-  <meta property="og:url" content="${canonical}">
+  <meta property="og:title" content="${esc(socialTitle ?? pageTitle)}">
+  <meta property="og:description" content="${esc(socialDescription)}">
+  <meta property="og:url" content="${esc(socialUrl ?? canonical)}">
   <meta property="og:image" content="${site.url}${shareImage}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="${esc(shareImageAlt ?? pageTitle)}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${esc(pageTitle)}">
-  <meta name="twitter:description" content="${esc(description)}">
+  <meta name="twitter:title" content="${esc(socialTitle ?? pageTitle)}">
+  <meta name="twitter:description" content="${esc(socialDescription)}">
   <meta name="twitter:image" content="${site.url}${shareImage}">
   ${shareImageAlt ? `<meta name="twitter:image:alt" content="${esc(shareImageAlt)}">` : ""}
   <link rel="stylesheet" href="/assets/css/main.css?v=20261113-footer2">
@@ -941,10 +944,12 @@ insights.forEach((item) => pages.push([`insights/${item.slug}/index.html`, insig
 const magazineArticlePages = magazineArticles.flatMap(article => article.editions
   ? Object.keys(article.editions).map(language => magazineArticleModel(article, language))
   : [magazineArticleModel(article)]);
-const magazinePollPages = Object.keys(saudiFreelancersArticle.editions)
-  .map(language => magazineFeaturePollModel(saudiFreelancersArticle, language));
-for (const model of [...magazineArticlePages, ...magazinePollPages]) {
+for (const model of magazineArticlePages) {
   pages.push([`${model.path.slice(1)}index.html`, layout(model), true]);
+}
+for (const language of Object.keys(saudiFreelancersArticle.editions)) {
+  const model = magazineFeaturePollShareModel(saudiFreelancersArticle, language);
+  pages.push([`${model.path.slice(1)}vote-share/index.html`, layout(model), false]);
 }
 const magazineExtraPages = magazineExtraPageModels();
 magazineExtraPages.forEach(model => pages.push([`${model.path.slice(1)}index.html`, layout(model), model.indexable]));
@@ -955,7 +960,7 @@ await generateMagazineShareImages(dist);
 
 const routeFor = (file) => (file === "index.html" ? "/" : `/${file.replace(/index\.html$/, "")}`);
 const routes = pages.filter(([, , indexable]) => indexable).map(([file]) => routeFor(file));
-const magazineRouteDates = new Map([[magazine.path, magazineUpdatedAt.slice(0, 10)], ...magazineExtraPages.map(page => [page.path, magazineUpdatedAt.slice(0, 10)]), ...[...magazineArticlePages, ...magazinePollPages].map(page => [page.path, page.dateModified.slice(0, 10)])]);
+const magazineRouteDates = new Map([[magazine.path, magazineUpdatedAt.slice(0, 10)], ...magazineExtraPages.map(page => [page.path, magazineUpdatedAt.slice(0, 10)]), ...magazineArticlePages.map(page => [page.path, page.dateModified.slice(0, 10)])]);
 await output(
   "sitemap.xml",
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map((route) => `  <url><loc>${site.url}${route}</loc><lastmod>${magazineRouteDates.get(route) ?? "2026-08-16"}</lastmod><changefreq>${route === magazine.path ? "hourly" : "monthly"}</changefreq><priority>${route === "/" ? "1.0" : route === "/services/" || route === "/agents/" || route === magazine.path ? "0.9" : "0.8"}</priority></url>`).join("\n")}\n</urlset>\n`,

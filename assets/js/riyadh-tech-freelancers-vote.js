@@ -2,6 +2,11 @@
   const poll = document.querySelector("[data-reader-poll]");
   if (!poll) return;
 
+  // Some sharing apps reopen the Open Graph URL without its fragment.
+  if (!location.hash && new URLSearchParams(location.search).get("share") === "vote") {
+    location.replace("#" + poll.id);
+  }
+
   const form = poll.querySelector("form");
   const fieldset = form.querySelector("fieldset");
   const choices = [...fieldset.querySelectorAll("input[name=candidate]")];
@@ -16,7 +21,7 @@
     cookie: "Allow cookies for this site to record your vote.",
     results: "Readers’ vote results",
     copied: "Vote link copied.",
-    copyFailed: "Open the vote page to copy its address.",
+    copyFailed: "Copy the address from the direct vote link.",
     receipt: (name, total) => `Your vote for ${name} is recorded. Total votes ${total}.`,
   } : {
     loading: "جارٍ تحميل التصويت…",
@@ -25,7 +30,7 @@
     cookie: "اسمح بملفات تعريف الارتباط لهذا الموقع لتسجيل صوتك.",
     results: "نتائج تصويت الزوار",
     copied: "تم نسخ رابط التصويت.",
-    copyFailed: "يمكنك نسخ الرابط من شريط العنوان في صفحة التصويت.",
+    copyFailed: "يمكنك نسخ العنوان من رابط التصويت المباشر.",
     receipt: (name, total) => `صوتك مسجّل لـ${name}. إجمالي الأصوات ${total}.`,
   };
   const locale = english ? "en-SA" : "ar-SA";

@@ -185,8 +185,8 @@ function articleSharing(title, url, english = false) {
 }
 
 const featureLocales = { ar: "ar-SA", en: "en-SA" };
-const freelancerStyles = [...styles, "/assets/css/riyadh-tech-freelancers.css?v=20261205-3"];
-const freelancerScripts = [...scripts, "/assets/js/riyadh-tech-freelancers-vote.js?v=20261205-2"];
+const freelancerStyles = [...styles, "/assets/css/riyadh-tech-freelancers.css?v=20261205-4"];
+const freelancerScripts = [...scripts, "/assets/js/riyadh-tech-freelancers-vote.js?v=20261205-3"];
 const pollCopy = {
   ar: {
     title: "تصويت الزوار",
@@ -210,19 +210,28 @@ const pollCopy = {
   },
 };
 
-function freelancerPaths(article, suffix = "") {
+function freelancerPaths(article) {
   const path = articlePath(article);
-  return { ar: path + suffix, en: path + "en/" + suffix };
+  return { ar: path, en: path + "en/" };
 }
 
-function freelancerReaderPoll(article, language, standalone = false) {
+function freelancerPollShare(article, language) {
+  const copy = pollCopy[language];
+  return {
+    url: site.url + freelancerPaths(article)[language] + "?share=vote",
+    title: `${copy.title} · ${article.editions[language].title}`,
+    description: `${copy.intro} ${copy.prompt}.`,
+    image: `/assets/og/riyadh-tech-freelancers-vote-${language}.png`,
+    imageAlt: copy.shareAlt,
+  };
+}
+
+function freelancerReaderPoll(article, language) {
   const english = language === "en";
   const edition = article.editions[language];
   const copy = pollCopy[language];
-  const heading = standalone ? "h1" : "h2";
-  const votePath = freelancerPaths(article, "vote/")[language];
-  const shareUrl = site.url + votePath;
-  const shareTitle = `${copy.title} · ${edition.title}`;
+  const share = freelancerPollShare(article, language);
+  const shareUrl = share.url + "#reader-poll";
   const options = edition.profiles.map(({ id, name }, index) => {
     const value = id.slice(language.length + 1);
     return `<label class="rt-poll-choice">
@@ -241,14 +250,13 @@ function freelancerReaderPoll(article, language, standalone = false) {
     </label>`;
   }).join("");
 
-  return `<section id="reader-poll" class="rt-reader-poll" aria-labelledby="reader-poll-title" data-reader-poll>
+  return `<section id="reader-poll" class="rt-reader-poll" tabindex="-1" aria-labelledby="reader-poll-title" data-reader-poll>
     <header class="rt-poll-header">
       <svg class="rt-poll-mark" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
         <rect x="3.5" y="3.5" width="17" height="17" rx="4"></rect><path d="m8 12 2.5 2.5 5.5-5.5"></path>
       </svg>
       <div class="rt-poll-heading">
-        <${heading} id="reader-poll-title">${copy.title}</${heading}>
-        ${standalone ? `<p class="rt-poll-topic">${esc(edition.title)}</p>` : ""}
+        <h2 id="reader-poll-title">${copy.title}</h2>
         <p class="rt-poll-intro">${copy.intro}</p>
         <p class="rt-poll-about"><a href="${magazine.path}">${copy.magazine}</a> ${copy.about}</p>
       </div>
@@ -270,52 +278,22 @@ function freelancerReaderPoll(article, language, standalone = false) {
       <p>${english ? "Share the vote" : "شارك التصويت"}</p>
       <div class="rt-poll-sharing-actions">
         <button type="button" data-vote-copy hidden>${english ? "Copy vote link" : "نسخ رابط التصويت"}</button>
-        <a href="https://wa.me/?text=${encodeURIComponent(shareTitle + "\n" + shareUrl)}" target="_blank" rel="noopener noreferrer">${english ? "WhatsApp" : "واتساب"}</a>
-        ${standalone
-          ? `<a href="${freelancerPaths(article)[language]}">${english ? "Read the feature" : "اقرأ المقال"}</a>`
-          : `<a href="${votePath}">${english ? "Open the vote page" : "افتح صفحة التصويت"}</a>`}
+        <a href="https://wa.me/?text=${encodeURIComponent(share.title + "\n" + shareUrl)}" target="_blank" rel="noopener noreferrer">${english ? "WhatsApp" : "واتساب"}</a>
+        <a href="${esc(shareUrl)}">${english ? "Direct vote link" : "رابط التصويت المباشر"}</a>
         <span role="status" data-vote-copy-status></span>
       </div>
     </div>
   </section>`;
 }
 
-export function magazineFeaturePollModel(article, language) {
-  const english = language === "en";
-  const copy = pollCopy[language];
-  const edition = article.editions[language];
-  const articleRoute = freelancerPaths(article)[language];
-  const alternatePath = freelancerPaths(article, "vote/");
-  const path = alternatePath[language];
-  const breadcrumbs = [
-    { name: copy.magazine, path: magazine.path },
-    { name: edition.title, path: articleRoute },
-    { name: copy.title, path },
-  ];
-  const schema = {
-    "@type": "BreadcrumbList", "@id": site.url + path + "#breadcrumb",
-    itemListElement: breadcrumbs.map((item, index) => ({
-      "@type": "ListItem", position: index + 1, name: item.name, item: site.url + item.path,
-    })),
-  };
+export function magazineFeaturePollShareModel(article, language) {
+  const model = magazineFeatureModel(article, language);
+  const share = freelancerPollShare(article, language);
   return {
-    title: `${copy.title} · ${edition.title}`,
-    description: `${copy.intro} ${copy.prompt}.`,
-    path, language, alternatePath, locales: featureLocales,
-    active: "magazine", type: "website", dateModified: articleModifiedAt(article),
-    styles: freelancerStyles, scripts: freelancerScripts,
-    shareImage: `/assets/og/riyadh-tech-freelancers-vote-${language}.png`, shareImageAlt: copy.shareAlt,
-    metaAuthor: magazine.name, schema: [periodical, schema],
-    head: `<link rel="alternate" type="application/rss+xml" title="${magazine.name}" href="${magazine.path}feed.xml">`,
-    body: `<div class="rt-magazine rt-article-page rt-freelancers rt-poll-page" data-motion="off"><div class="container">
-      <nav class="rt-crumbs" aria-label="${english ? "Breadcrumbs" : "مسار التنقل"}"><ol>
-        ${breadcrumbs.slice(0, -1).map(item => `<li><a href="${item.path}">${esc(item.name)}</a></li>`).join("")}
-        <li><span aria-current="page">${copy.title}</span></li>
-      </ol></nav>
-      <div lang="ar" dir="rtl">${magazineNavigation({ active: article.category })}</div>
-      ${freelancerReaderPoll(article, language, true)}
-      <div lang="ar" dir="rtl">${magazineFooter()}</div>
-    </div></div>`,
+    ...model,
+    socialUrl: share.url, socialTitle: share.title, socialDescription: share.description,
+    shareImage: share.image, shareImageAlt: share.imageAlt,
+    robots: "noindex, follow, max-image-preview:large",
   };
 }
 
