@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import sharp from "sharp";
 import { readFile, access } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,9 +24,10 @@ const documents = new Map();
 async function validateSocialImage(path, route) {
   assert.ok(path?.startsWith("/assets/og/riyadh-tech"), `${route}: dedicated social image`);
   const image = await readFile(join(root, path.slice(1)));
-  assert.equal(image.toString("hex", 0, 8), "89504e470d0a1a0a", `${route}: PNG social image`);
-  assert.equal(image.readUInt32BE(16), 1200, `${route}: social image width`);
-  assert.equal(image.readUInt32BE(20), 630, `${route}: social image height`);
+  const metadata = await sharp(image).metadata();
+  assert.equal(metadata.format, path.endsWith(".jpg") ? "jpeg" : "png", `${route}: social image format`);
+  assert.equal(metadata.width, 1200, `${route}: social image width`);
+  assert.equal(metadata.height, 630, `${route}: social image height`);
 }
 
 for (const route of routes) {
@@ -108,13 +110,17 @@ for (const article of magazineArticles.filter(item => item.slug === "saudi-freel
     await validateSocialImage(imagePath, route);
     assert.doesNotMatch(html, /(?:search-performance|class="search-table"|≈7,520|≈4,160|≈6,300)/u, `${route}: removed search reports`);
     const { voteShare } = magazineArticleModel(article, language);
-    const pollUrl = `${canonical}?share=vote#reader-poll`;
+    const shareUrl = new URL(voteShare.url);
+    assert.equal(shareUrl.pathname, route, `${route}: share link opens the same article`);
+    assert.equal(shareUrl.searchParams.get("share"), "vote", `${route}: share link selects the ballot preview`);
+    assert.ok(shareUrl.searchParams.get("preview"), `${route}: a revision refreshes the social object`);
+    const pollUrl = voteShare.url + "#reader-poll";
     const previewHtml = await readFile(join(root, voteShare.file), "utf8");
     const previewPath = `/${voteShare.file.replace(/index\.html$/, "")}`;
     const oldPollPath = `${route}vote/`;
     assert.ok(html.indexOf('id="reader-poll"') > html.indexOf('class="rt-sharing"'), `${route}: poll follows the article and its share controls`);
     const section = html.match(/<section id="reader-poll"[\s\S]*?<\/section>/)?.[0];
-    assert.ok(section?.includes(`data-vote-share-url="${pollUrl}"`), `${route}: copy opens the ballot within this article`);
+    assert.ok(section?.includes(`data-vote-share-url="${esc(pollUrl)}"`), `${route}: copy opens the ballot within this article`);
     assert.ok(section.includes(encodeURIComponent(pollUrl)), `${route}: WhatsApp opens the same ballot link`);
     const portraits = [...section.matchAll(/freelancers-vote\/([a-z0-9-]+)\.webp"/g)].map(match => match[1]);
     assert.deepEqual(portraits, edition.profiles.map(profile => profile.id.slice(language.length + 1)), `${route}: ten portraits match the ballot choices`);
@@ -123,11 +129,17 @@ for (const article of magazineArticles.filter(item => item.slug === "saudi-freel
     assert.equal(previewHtml.match(/<body[\s\S]*$/)?.[0], html.match(/<body[\s\S]*$/)?.[0], `${route}: shared link displays the same full article`);
     assert.ok(previewHtml.includes(`<link rel="canonical" href="${canonical}">`), `${route}: share preview canonical`);
     assert.ok(previewHtml.includes('<meta name="robots" content="noindex, follow">'), `${route}: share preview is excluded from indexing`);
-    assert.ok(previewHtml.includes(`<meta property="og:url" content="${canonical}?share=vote">`), `${route}: social preview URL`);
+    assert.ok(previewHtml.includes(`<meta property="og:url" content="${esc(voteShare.url)}">`), `${route}: social preview URL`);
     assert.notEqual(voteShare.image, imagePath, `${route}: artwork for sharing the vote`);
     await validateSocialImage(voteShare.image, route);
     assert.ok(previewHtml.includes(`<meta property="og:image" content="${site.url}${voteShare.image}">`), `${route}: vote social image`);
     assert.ok(previewHtml.includes(`<meta name="twitter:image" content="${site.url}${voteShare.image}">`), `${route}: vote X image`);
+    assert.ok(previewHtml.includes(`<meta property="og:image:secure_url" content="${site.url}${voteShare.image}">`), `${route}: HTTPS preview image`);
+    assert.ok(previewHtml.includes('<meta property="og:image:type" content="image/jpeg">'), `${route}: declared preview MIME type`);
+    const voteImage = await readFile(join(root, voteShare.image.slice(1)));
+    // Meta's documented crawler probe requests bytes 0-524288.
+    assert.ok(voteImage.length <= 524289, `${route}: complete image fits the initial crawler range`);
+    await sharp(voteImage.subarray(0, 524289)).raw().toBuffer();
     assert.ok(deployment.routes.some(rule => rule.src === route && rule.dest === previewPath &&
       rule.has?.some(condition => condition.type === "query" && condition.key === "share" && condition.value === "vote")), `${route}: share query serves the vote preview`);
     assert.ok(deployment.redirects.some(rule => rule.source === oldPollPath && site.url + rule.destination === pollUrl), `${route}: old vote link opens this ballot`);

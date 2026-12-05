@@ -287,10 +287,11 @@ function magazineFeatureModel(article, language) {
   const copy = pollCopy[language];
   const voteShare = {
     file: `_share/riyadh-tech-freelancers-vote-${language}/index.html`,
-    url: `${url}?share=vote`,
+    url: `${url}?share=vote&preview=20261205`,
     title: `${copy.title} · ${edition.title}`,
     description: `${copy.intro} ${copy.prompt}.`,
-    image: `/assets/og/riyadh-tech-freelancers-vote-20261205-${language}.png`,
+    image: `/assets/og/riyadh-tech-freelancers-vote-20261205-${language}.jpg`,
+    imageType: "image/jpeg",
     imageAlt: copy.shareAlt,
   };
   const category = english ? "Business" : article.categoryLabel;
