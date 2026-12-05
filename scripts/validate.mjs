@@ -74,16 +74,16 @@ for (const file of htmlFiles) {
   if (/<a[^>]+target="_blank"(?![^>]+rel="[^"]*noopener)/i.test(html)) {
     errors.push(`${name}: target=_blank link missing noopener`);
   }
-  if (title && titles.has(title)) errors.push(`${name}: duplicate title with ${titles.get(title)}`);
-  else if (title) titles.set(title, name);
-  if (canonical && canonicals.has(canonical)) errors.push(`${name}: duplicate canonical with ${canonicals.get(canonical)}`);
-  else if (canonical) canonicals.set(canonical, name);
   if (title && title.length > 86) warnings.push(`${name}: long title (${title.length})`);
   if (description && (description.length < 80 || description.length > 200)) {
     warnings.push(`${name}: description length ${description.length}`);
   }
   if (!robots.includes("noindex")) {
     indexableCount += 1;
+    if (title && titles.has(title)) errors.push(`${name}: duplicate title with ${titles.get(title)}`);
+    else if (title) titles.set(title, name);
+    if (canonical && canonicals.has(canonical)) errors.push(`${name}: duplicate canonical with ${canonicals.get(canonical)}`);
+    else if (canonical) canonicals.set(canonical, name);
     if (title && ![site.nameEn, site.nameAr].some((brand) => title.includes(brand))) {
       errors.push(`${name}: indexable title missing BOWDY LABS`);
     }

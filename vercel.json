@@ -5,7 +5,33 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": true,
+  "routes": [
+    {
+      "src": "/riyadh-tech/saudi-freelance-developers-2026/",
+      "has": [{ "type": "query", "key": "share", "value": "vote" }],
+      "missing": [{ "type": "host", "value": "bowdy-labs\\.vercel\\.app" }],
+      "dest": "/_share/riyadh-tech-freelancers-vote-ar/",
+      "continue": true
+    },
+    {
+      "src": "/riyadh-tech/saudi-freelance-developers-2026/en/",
+      "has": [{ "type": "query", "key": "share", "value": "vote" }],
+      "missing": [{ "type": "host", "value": "bowdy-labs\\.vercel\\.app" }],
+      "dest": "/_share/riyadh-tech-freelancers-vote-en/",
+      "continue": true
+    }
+  ],
   "redirects": [
+    {
+      "source": "/riyadh-tech/saudi-freelance-developers-2026/vote/",
+      "destination": "/riyadh-tech/saudi-freelance-developers-2026/?share=vote#reader-poll",
+      "permanent": true
+    },
+    {
+      "source": "/riyadh-tech/saudi-freelance-developers-2026/en/vote/",
+      "destination": "/riyadh-tech/saudi-freelance-developers-2026/en/?share=vote#reader-poll",
+      "permanent": true
+    },
     {
       "source": "/pricing",
       "destination": "/contact/",
