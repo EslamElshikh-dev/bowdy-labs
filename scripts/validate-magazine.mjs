@@ -6,6 +6,7 @@ import { magazine, magazineArticles, articlePath, articlePublishedAt, articleMod
 import { magazineExtraPageModels } from "../src/riyadh-tech-sections.mjs";
 import { magazineSections, sectionPath, sourcePath, articleSourceIds } from "../src/riyadh-tech-routing.mjs";
 import { newsSources } from "../src/riyadh-tech-news.mjs";
+import { esc } from "../src/riyadh-tech-page.mjs";
 import { site } from "../src/content.mjs";
 
 const root = join(dirname(dirname(fileURLToPath(import.meta.url))), "dist");
@@ -15,6 +16,14 @@ assert.equal(routes.length, new Set(routes).size, "unique magazine routes");
 const unindexed = new Set(extraPages.filter(page => !page.indexable).map(page => page.path));
 const sitemap = await readFile(join(root, "sitemap.xml"), "utf8");
 const documents = new Map();
+
+async function validateSocialImage(path, route) {
+  assert.ok(path?.startsWith("/assets/og/riyadh-tech"), `${route}: dedicated social image`);
+  const image = await readFile(join(root, path.slice(1)));
+  assert.equal(image.toString("hex", 0, 8), "89504e470d0a1a0a", `${route}: PNG social image`);
+  assert.equal(image.readUInt32BE(16), 1200, `${route}: social image width`);
+  assert.equal(image.readUInt32BE(20), 630, `${route}: social image height`);
+}
 
 for (const route of routes) {
   const html = await readFile(join(root, route.slice(1), "index.html"), "utf8");
@@ -31,11 +40,7 @@ for (const route of routes) {
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(ids.length, new Set(ids).size, `${route}: unique DOM IDs`);
   const imagePath = html.match(/<meta property="og:image" content="https:\/\/bowdylabs.com([^"]+)"/)?.[1];
-  assert.ok(imagePath?.startsWith("/assets/og/riyadh-tech"), `${route}: dedicated social image`);
-  const image = await readFile(join(root, imagePath.slice(1)));
-  assert.equal(image.toString("hex", 0, 8), "89504e470d0a1a0a", `${route}: PNG social image`);
-  assert.equal(image.readUInt32BE(16), 1200, `${route}: social image width`);
-  assert.equal(image.readUInt32BE(20), 630, `${route}: social image height`);
+  await validateSocialImage(imagePath, route);
   for (const match of html.matchAll(/(?:href|src)="(\/[^"?#]*)(?:[?#][^"]*)?"/g)) {
     const path = match[1];
     if (path.startsWith("/_vercel/")) continue; // Vercel injects these routes at runtime.
@@ -74,6 +79,44 @@ for (const route of routes) {
     for (const sourceId of articleSourceIds(article)) assert.ok(html.includes(`href="${sourcePath({id:sourceId})}"`), `${route}: source profile link`);
     assert.ok(html.includes("https://wa.me/?text="), `${route}: WhatsApp sharing`);
     assert.ok(html.includes("https://www.linkedin.com/sharing/share-offsite/?url="), `${route}: LinkedIn sharing`);
+  }
+}
+
+for (const article of magazineArticles.filter(item => item.slug === "saudi-freelance-developers-2026")) {
+  const arabic = articlePath(article);
+  assert.notEqual(articleShareImage(article, "ar"), articleShareImage(article, "en"), "localized feature covers");
+  for (const [language, edition] of Object.entries(article.editions)) {
+    const route = language === "en" ? `${arabic}en/` : arabic;
+    const canonical = `${site.url}${route}`;
+    const html = documents.get(route) ?? await readFile(join(root, route.slice(1), "index.html"), "utf8");
+    const imagePath = articleShareImage(article, language);
+    const image = `${site.url}${imagePath}`;
+    assert.ok(html.includes(`<link rel="canonical" href="${canonical}">`), `${route}: self canonical`);
+    assert.ok(sitemap.includes(`<loc>${canonical}</loc><lastmod>${articleModifiedAt(article).slice(0, 10)}</lastmod>`), `${route}: updated sitemap entry`);
+    for (const [locale, path] of [["ar-SA", arabic], ["en-SA", `${arabic}en/`], ["x-default", arabic]]) {
+      assert.ok(html.includes(`<link rel="alternate" hreflang="${locale}" href="${site.url}${path}">`), `${route}: reciprocal ${locale} link`);
+    }
+    assert.ok(html.includes(`<h1>${esc(edition.title)}</h1>`), `${route}: editorial title`);
+    assert.ok(html.includes(`<meta name="description" content="${esc(edition.excerpt)}">`), `${route}: description`);
+    assert.ok(html.includes(`<meta property="og:image" content="${image}">`), `${route}: localized OG cover`);
+    assert.ok(html.includes(`<meta name="twitter:image" content="${image}">`), `${route}: localized social cover`);
+    assert.ok(html.includes(`<img src="${imagePath}" alt="${esc(edition.shareImageAlt)}" width="1200" height="630"`), `${route}: accessible heading cover`);
+    await validateSocialImage(imagePath, route);
+    assert.doesNotMatch(html, /(?:search-performance|class="search-table"|≈7,520|≈4,160|≈6,300)/u, `${route}: removed search reports`);
+
+    const graphs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => JSON.parse(m[1])["@graph"] ?? []);
+    const feature = graphs.find(node => node["@id"] === `${canonical}#article`);
+    assert.equal(feature.headline, edition.title, `${route}: structured headline`);
+    assert.equal(feature.dateModified, articleModifiedAt(article), `${route}: structured modification date`);
+    assert.equal(feature.image.url, image, `${route}: structured cover`);
+    const ranking = graphs.find(node => node["@id"] === feature.mainEntity["@id"]);
+    assert.equal(ranking.numberOfItems, 10, `${route}: ten ranked profiles`);
+    assert.equal(ranking.itemListElement.length, 10, `${route}: ten list entries`);
+    for (const [index, entry] of ranking.itemListElement.entries()) {
+      assert.equal(entry.position, index + 1, `${route}: rank order`);
+      const id = entry.item.url.slice(canonical.length + 1);
+      assert.ok(html.includes(`href="#${id}"><span>${String(index + 1).padStart(2, "0")}</span>${esc(entry.item.name)}</a>`), `${route}: structured rank matches the visible directory`);
+    }
   }
 }
 

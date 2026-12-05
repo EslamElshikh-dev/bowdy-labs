@@ -52,7 +52,7 @@ test("editorial publication dates stay current and ordinary articles keep their 
   assert.equal(articleDate(article), "2026-11-03");
   assert.ok(magazineCard(article).includes('<time datetime="2026-11-03">'));
   assert.ok(magazineFeed().includes(articlePath(article)));
-  const ordinary = editorialArticles.find(entry => !entry.disclosure);
+  const ordinary = editorialArticles.find(entry => !entry.disclosure && !entry.editions);
   const page = magazineArticleModel(ordinary);
   assert.equal(page.body.includes('class="rt-promotional-disclosure"'), false);
   assert.equal(page.body.includes('class="rt-comparison"'), false);

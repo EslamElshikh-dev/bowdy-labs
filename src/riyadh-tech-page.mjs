@@ -191,9 +191,11 @@ function magazineFeatureModel(article, language) {
   const modified = articleModifiedAt(article);
   const arabicPath = articlePath(article);
   const alternatePath = { ar: arabicPath, en: `${arabicPath}en/` };
+  const locales = { ar: "ar-SA", en: "en-SA" };
   const path = alternatePath[language];
   const url = `${site.url}${path}`;
-  const image = articleShareImage(article);
+  const image = articleShareImage(article, language);
+  const imageAlt = edition.shareImageAlt ?? edition.title;
   const category = english ? "Business" : article.categoryLabel;
   const publication = english ? "Riyadh Tech Magazine" : magazine.name;
   const date = english
@@ -213,12 +215,24 @@ function magazineFeatureModel(article, language) {
       "@type": "ListItem", position: index + 1, name, item: `${site.url}${link}`,
     })),
   };
+  const rankingId = `${url}#${language}-profiles`;
+  const ranking = {
+    "@type": "ItemList", "@id": rankingId,
+    name: english ? "Ranked freelance profiles" : "ترتيب المستقلين في القائمة",
+    itemListOrder: "https://schema.org/ItemListOrderAscending",
+    numberOfItems: edition.profiles.length,
+    itemListElement: edition.profiles.map(({ id, name }, index) => ({
+      "@type": "ListItem", position: index + 1,
+      item: { "@type": "Person", name, url: `${url}#${id}` },
+    })),
+  };
   const schema = {
     "@type": "BlogPosting", "@id": articleId, headline: edition.title, description: edition.excerpt,
-    inLanguage: english ? "en" : "ar-SA", articleSection: category, datePublished: published, dateModified: modified,
-    mainEntityOfPage: { "@id": `${url}#webpage` }, isPartOf: { "@id": periodicalId },
+    inLanguage: locales[language], articleSection: category, datePublished: published, dateModified: modified,
+    mainEntityOfPage: { "@id": `${url}#webpage` }, mainEntity: { "@id": rankingId }, isPartOf: { "@id": periodicalId },
+    spatialCoverage: { "@type": "Country", name: english ? "Saudi Arabia" : "السعودية" },
     author: { "@id": editorId }, publisher: { "@id": `${site.url}/#organization` },
-    image: { "@type": "ImageObject", url: `${site.url}${image}`, width: 1200, height: 630 },
+    image: { "@type": "ImageObject", url: `${site.url}${image}`, width: 1200, height: 630, caption: imageAlt },
     wordCount: edition.wordCount,
     citation: edition.sources.map(source => ({ "@type": "CreativeWork", ...source })),
   };
@@ -229,10 +243,10 @@ function magazineFeatureModel(article, language) {
   </ol></nav>
   <div lang="ar" dir="rtl">${magazineNavigation({ active: article.category })}</div>`;
   return {
-    title: edition.title, description: edition.excerpt, path, language, alternatePath,
-    active: "magazine", type: "article", shareImage: image, dateModified: modified, scripts,
-    styles: [...styles, "/assets/css/riyadh-tech-freelancers.css?v=20261204-2"],
-    metaAuthor: magazine.name, mainEntity: { "@id": articleId }, schema: [periodical, editor, breadcrumbs, schema],
+    title: edition.title, description: edition.excerpt, path, language, alternatePath, locales,
+    active: "magazine", type: "article", shareImage: image, shareImageAlt: imageAlt, dateModified: modified, scripts,
+    styles: [...styles, "/assets/css/riyadh-tech-freelancers.css?v=20261205-1"],
+    metaAuthor: magazine.name, mainEntity: { "@id": articleId }, schema: [periodical, editor, breadcrumbs, schema, ranking],
     head: `<meta property="article:published_time" content="${published}"><meta property="article:modified_time" content="${modified}"><meta property="article:section" content="${esc(category)}"><link rel="alternate" type="application/rss+xml" title="${magazine.name}" href="${magazine.path}feed.xml">`,
     body: `<div class="rt-magazine rt-article-page rt-freelancers rt-tone-${article.art}" data-motion="off" data-reader-theme="paper">
       <div class="container">${masthead}
@@ -243,20 +257,25 @@ function magazineFeatureModel(article, language) {
             <div class="rt-feature-edition">
               <a href="${magazine.path}">${publication}</a>
               <nav aria-label="${english ? "Article language" : "لغة المقال"}">
-                <a href="${alternatePath.ar}" lang="ar" hreflang="ar"${english ? "" : ' aria-current="page"'}>العربية</a>
-                <a href="${alternatePath.en}" lang="en" hreflang="en"${english ? ' aria-current="page"' : ""}>English</a>
+                <a href="${alternatePath.ar}" lang="ar" hreflang="${locales.ar}"${english ? "" : ' aria-current="page"'}>العربية</a>
+                <a href="${alternatePath.en}" lang="en" hreflang="${locales.en}"${english ? ' aria-current="page"' : ""}>English</a>
               </nav>
             </div>
-            <a class="rt-category" href="${sectionPath(article.category)}">${category}</a>
+            <div class="rt-feature-meta">
+              <a class="rt-category" href="${sectionPath(article.category)}">${category}</a>
+              <p class="rt-feature-date"><time datetime="${published}">${date}</time><span>${english ? `${minutes} min read` : `${minutes} د قراءة`}</span></p>
+            </div>
             <h1>${esc(edition.title)}</h1>
             <p class="rt-feature-deck">${esc(edition.excerpt)}</p>
-            <p class="rt-feature-date"><time datetime="${published}">${date}</time><span>${english ? `${minutes} min read` : `${minutes} د قراءة`}</span></p>
             <nav class="rt-feature-jumps" aria-label="${english ? "In this article" : "في هذا المقال"}">
               <a href="#${language}-profiles">${english ? "The ten profiles" : "الأسماء العشرة"}</a>
               <a href="#${language}-sources">${english ? "The sources" : "مصادر الأرقام والأعمال"}</a>
             </nav>
           </header>
-          <div class="rt-feature-art" aria-hidden="true">${art(article, { featured: true })}</div>
+          <figure class="rt-feature-art">
+            <img src="${esc(image)}" alt="${esc(imageAlt)}" width="1200" height="630" fetchpriority="high" decoding="async">
+            <figcaption><a href="${esc(image)}">${english ? "View the full-size card" : "عرض البطاقة بالحجم الكامل"} <span aria-hidden="true">↗</span></a></figcaption>
+          </figure>
         </div>
         <div class="rt-feature-controls" lang="ar" dir="rtl">${readerTools(article)}</div>
         ${sourceChips(article)}

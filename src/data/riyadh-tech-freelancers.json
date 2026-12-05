@@ -1,10 +1,13 @@
 {
   "publishedAt": "2026-12-04T12:02:27+03:00",
+  "modifiedAt": "2026-12-05T04:04:47+03:00",
   "editions": {
     "ar": {
-      "title": "أفضل 10 مطورين ومتخصصين رقميين مستقلين في السعودية 2026",
-      "excerpt": "عشرة أسماء تخدم السوق السعودي، مع نماذج من أعمالها وأرقام تبيّن نطاق العمل ونتائجه.",
-      "wordCount": 2374,
+      "title": "قائمة أفضل 10 مطورين مستقلين في السعودية 2026",
+      "excerpt": "تستعرض مجلة رياض التقنية عشرة مطورين ومتخصصين مستقلين يعملون مع السوق السعودي، مع أمثلة على مشاريع المواقع والتطبيقات والمتاجر وروابط الأعمال والمصادر.",
+      "wordCount": 2303,
+      "shareImage": "/assets/og/riyadh-tech-saudi-freelance-developers-2026-share-ar.png",
+      "shareImageAlt": "بطاقة مجلة رياض التقنية تعرض أسماء المطورين العشرة بالترتيب لعام 2026",
       "sources": [
         {
           "name": "معرض الأعمال وأمثلة خرائط Google",
@@ -49,9 +52,11 @@
       ]
     },
     "en": {
-      "title": "Top 10 Freelance Developers and Digital Specialists for Saudi Arabia in 2026",
-      "excerpt": "Ten independent professionals serving the Saudi market, with projects and figures that show the scope of their work and what it achieved.",
-      "wordCount": 2614,
+      "title": "Top 10 Freelance Developers in Saudi Arabia 2026",
+      "excerpt": "Explore ten freelance developers and digital specialists serving the Saudi market in 2026, with examples of websites, apps and stores and links to their work.",
+      "wordCount": 2467,
+      "shareImage": "/assets/og/riyadh-tech-saudi-freelance-developers-2026-share-en.png",
+      "shareImageAlt": "Riyadh Tech Magazine’s 2026 card showing the ten freelance developers in ranked order",
       "sources": [
         {
           "name": "Published work and Google Maps examples",

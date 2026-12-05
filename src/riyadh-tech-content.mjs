@@ -146,7 +146,8 @@ export const articlePublishedAt = (article) => article.publishedAt ?? magazine.p
 export const articleModifiedAt = (article) => article.modifiedAt ?? articlePublishedAt(article);
 export const magazineArticles = [...automaticArticles, ...editorialArticles].sort((a, b) => Date.parse(articlePublishedAt(b)) - Date.parse(articlePublishedAt(a)));
 export const magazineUpdatedAt = magazineArticles.reduce((latest, article) => Date.parse(articleModifiedAt(article)) > Date.parse(latest) ? articleModifiedAt(article) : latest, magazine.published);
-export const articleShareImage = (article) => `/assets/og/riyadh-tech-${article.automated ? `source-${article.sourceId}` : article.slug}.png`;
+export const articleShareImage = (article, language = "ar") => article.editions?.[language]?.shareImage
+  ?? `/assets/og/riyadh-tech-${article.automated ? `source-${article.sourceId}` : article.slug}.png`;
 export const articlePath = (article) => `${magazine.path}${article.slug}/`;
 export const articleDate = (article) => article.eventDate ?? articlePublishedAt(article).slice(0, 10);
 export const projectExampleText = (project) => [
