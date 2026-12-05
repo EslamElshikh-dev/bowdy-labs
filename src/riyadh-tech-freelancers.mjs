@@ -5,6 +5,10 @@ const editions = Object.fromEntries(Object.entries(feature.editions).map(([langu
   const body = readFileSync(new URL(`./data/riyadh-tech-freelancers.${language}.html`, import.meta.url), "utf8");
   const profiles = [...body.matchAll(/<h2 id="([a-z0-9-]+)-name">([^<]+)<\/h2>/g)]
     .map(([, id, name]) => ({ id, name }));
+  if (profiles.length !== feature.pollCandidates.length ||
+      !profiles.every(({ id }, index) => id === language + "-" + feature.pollCandidates[index])) {
+    throw new Error("Poll choices must match the order of the freelance profiles in " + language);
+  }
   return [language, { ...edition, body, profiles }];
 }));
 const arabic = editions.ar;

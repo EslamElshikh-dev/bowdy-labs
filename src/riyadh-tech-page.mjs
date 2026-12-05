@@ -184,6 +184,54 @@ function articleSharing(title, url, english = false) {
   </div>`;
 }
 
+function freelancerReaderPoll(profiles, language) {
+  const english = language === "en";
+  const title = english ? "Readers’ poll" : "تصويت القرّاء";
+  const prompt = english ? "Choose one of the ten developers" : "اختر مطوّرًا واحدًا من القائمة";
+  const options = profiles.map(({ id, name }, index) => {
+    const value = id.slice(language.length + 1);
+    return `<label class="rt-poll-choice">
+      <input type="radio" name="candidate" value="${esc(value)}" required>
+      <span class="rt-poll-option-number" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>
+      <span class="rt-poll-option-content">
+        <span class="rt-poll-option-name">${esc(name)}</span>
+        <span class="rt-poll-option-result" data-vote-result hidden>
+          <progress max="1" value="0" aria-label="${english ? "Share of votes for" : "نسبة الأصوات لـ"} ${esc(name)}"></progress>
+          <span data-vote-count></span>
+        </span>
+      </span>
+    </label>`;
+  }).join("");
+
+  return `<section id="reader-poll" class="rt-reader-poll" aria-labelledby="reader-poll-title">
+    <details data-reader-poll>
+      <summary>
+        <svg class="rt-poll-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <rect x="3.5" y="3.5" width="17" height="17" rx="4"></rect><path d="m8 12 2.5 2.5 5.5-5.5"></path>
+        </svg>
+        <span class="rt-poll-heading">
+          <span id="reader-poll-title">${title}</span>
+          <span>${prompt}</span>
+        </span>
+        <svg class="rt-poll-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+      </summary>
+      <form class="rt-poll-form" method="post">
+        <p class="rt-poll-notice">${english ? "One vote per browser. Results appear after you vote." : "صوت واحد لكل متصفح. تظهر النتائج بعد التصويت."}</p>
+        <fieldset class="rt-poll-options" disabled>
+          <legend class="rt-poll-legend">${prompt}</legend>
+          <div class="rt-poll-grid">${options}</div>
+        </fieldset>
+        <div class="rt-poll-actions">
+          <button type="submit" data-vote-submit disabled>${english ? "Confirm vote" : "تأكيد التصويت"}</button>
+          <button type="button" data-vote-retry hidden>${english ? "Try again" : "إعادة المحاولة"}</button>
+          <p class="rt-poll-status" role="status" data-vote-status></p>
+        </div>
+        <noscript><p>${english ? "Enable JavaScript to vote." : "فعّل JavaScript للمشاركة في التصويت."}</p></noscript>
+      </form>
+    </details>
+  </section>`;
+}
+
 function magazineFeatureModel(article, language) {
   const english = language === "en";
   const edition = article.editions[language];
@@ -244,8 +292,9 @@ function magazineFeatureModel(article, language) {
   <div lang="ar" dir="rtl">${magazineNavigation({ active: article.category })}</div>`;
   return {
     title: edition.title, description: edition.excerpt, path, language, alternatePath, locales,
-    active: "magazine", type: "article", shareImage: image, shareImageAlt: imageAlt, dateModified: modified, scripts,
-    styles: [...styles, "/assets/css/riyadh-tech-freelancers.css?v=20261205-1"],
+    active: "magazine", type: "article", shareImage: image, shareImageAlt: imageAlt, dateModified: modified,
+    scripts: [...scripts, "/assets/js/riyadh-tech-freelancers-vote.js?v=20261205-1"],
+    styles: [...styles, "/assets/css/riyadh-tech-freelancers.css?v=20261205-2"],
     metaAuthor: magazine.name, mainEntity: { "@id": articleId }, schema: [periodical, editor, breadcrumbs, schema, ranking],
     head: `<meta property="article:published_time" content="${published}"><meta property="article:modified_time" content="${modified}"><meta property="article:section" content="${esc(category)}"><link rel="alternate" type="application/rss+xml" title="${magazine.name}" href="${magazine.path}feed.xml">`,
     body: `<div class="rt-magazine rt-article-page rt-freelancers rt-tone-${article.art}" data-motion="off" data-reader-theme="paper">
@@ -269,6 +318,7 @@ function magazineFeatureModel(article, language) {
             <p class="rt-feature-deck">${esc(edition.excerpt)}</p>
             <nav class="rt-feature-jumps" aria-label="${english ? "In this article" : "في هذا المقال"}">
               <a href="#${language}-profiles">${english ? "The ten profiles" : "الأسماء العشرة"}</a>
+              <a href="#reader-poll" data-open-reader-poll>${english ? "Cast your vote" : "صوّت الآن"}</a>
               <a href="#${language}-sources">${english ? "The sources" : "مصادر الأرقام والأعمال"}</a>
             </nav>
           </header>
@@ -277,6 +327,7 @@ function magazineFeatureModel(article, language) {
             <figcaption><a href="${esc(image)}">${english ? "View the full-size card" : "عرض البطاقة بالحجم الكامل"} <span aria-hidden="true">↗</span></a></figcaption>
           </figure>
         </div>
+        ${freelancerReaderPoll(edition.profiles, language)}
         <div class="rt-feature-controls" lang="ar" dir="rtl">${readerTools(article)}</div>
         ${sourceChips(article)}
         <div class="rt-prose rt-feature-paper">${edition.body}
