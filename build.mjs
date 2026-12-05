@@ -235,14 +235,17 @@ function layout({
   preloadHero = false,
   mainEntity = null,
   alternatePath = null,
+  locales = null,
   styles = [],
   scripts = [],
   shareImage = site.shareImage,
+  shareImageAlt = null,
   dateModified = "2026-08-16",
   pageType = "WebPage",
   head = "",
 }) {
   const english = language === "en";
+  const locale = locales?.[language];
   const canonical = `${site.url}${path}`;
   const pageTitle = path === "/" || path === "/en/" ? title : `${title} | ${site.nameEn}`;
   const pageSchema = {
@@ -251,15 +254,17 @@ function layout({
     url: canonical,
     name: pageTitle,
     description,
-    inLanguage: english ? "en" : "ar-SA",
+    inLanguage: locale ?? (english ? "en" : "ar-SA"),
     isPartOf: { "@id": `${site.url}/#website` },
     about: { "@id": `${site.url}/#organization` },
     ...(mainEntity ? { mainEntity } : {}),
     dateModified,
   };
   const alternate = path === "/" || path === "/en/";
+  const localEnglish = locales?.en && alternatePath
+    ? `<link rel="alternate" hreflang="${esc(locales.en)}" href="${site.url}${alternatePath.en}">` : "";
   const alternateLinks = alternatePath
-    ? `<link rel="alternate" hreflang="ar" href="${site.url}${alternatePath.ar}"><link rel="alternate" hreflang="ar-SA" href="${site.url}${alternatePath.ar}"><link rel="alternate" hreflang="en" href="${site.url}${alternatePath.en}"><link rel="alternate" hreflang="x-default" href="${site.url}${alternatePath.ar}">`
+    ? `<link rel="alternate" hreflang="ar" href="${site.url}${alternatePath.ar}"><link rel="alternate" hreflang="ar-SA" href="${site.url}${alternatePath.ar}"><link rel="alternate" hreflang="en" href="${site.url}${alternatePath.en}">${localEnglish}<link rel="alternate" hreflang="x-default" href="${site.url}${alternatePath.ar}">`
     : alternate
       ? `<link rel="alternate" hreflang="ar" href="${site.url}/"><link rel="alternate" hreflang="ar-SA" href="${site.url}/"><link rel="alternate" hreflang="en" href="${site.url}/en/"><link rel="alternate" hreflang="x-default" href="${site.url}/">`
       : `<link rel="alternate" hreflang="ar" href="${canonical}"><link rel="alternate" hreflang="ar-SA" href="${canonical}"><link rel="alternate" hreflang="x-default" href="${canonical}">`;
@@ -287,7 +292,7 @@ function layout({
   <link rel="preload" href="/assets/fonts/ibm-plex-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/sora-600.woff2" as="font" type="font/woff2" crossorigin>
   ${preloadHero ? `<link rel="preload" as="image" href="${site.heroImageMedium}" imagesrcset="${site.heroImageSmall} 760w, ${site.heroImageMedium} 1200w, ${site.heroImage} 1717w" imagesizes="(max-width: 900px) calc(100vw - 24px), 54vw" type="image/webp">` : ""}
-  <meta property="og:locale" content="${english ? "en_US" : "ar_SA"}">
+  <meta property="og:locale" content="${(locale ?? (english ? "en-US" : "ar-SA")).replace("-", "_")}">
   <meta property="og:type" content="${type}">
   <meta property="og:site_name" content="${site.nameEn}">
   <meta property="og:title" content="${esc(pageTitle)}">
@@ -296,11 +301,12 @@ function layout({
   <meta property="og:image" content="${site.url}${shareImage}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${esc(pageTitle)}">
+  <meta property="og:image:alt" content="${esc(shareImageAlt ?? pageTitle)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(pageTitle)}">
   <meta name="twitter:description" content="${esc(description)}">
   <meta name="twitter:image" content="${site.url}${shareImage}">
+  ${shareImageAlt ? `<meta name="twitter:image:alt" content="${esc(shareImageAlt)}">` : ""}
   <link rel="stylesheet" href="/assets/css/main.css?v=20261113-footer2">
   ${styles.map(href => `<link rel="stylesheet" href="${esc(href)}">`).join("\n  ")}
   ${head}
