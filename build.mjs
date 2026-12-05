@@ -304,6 +304,8 @@ function layout({
   <meta property="og:description" content="${esc(socialDescription)}">
   <meta property="og:url" content="${esc(socialPreview?.url ?? canonical)}">
   <meta property="og:image" content="${site.url}${socialImage}">
+  <meta property="og:image:secure_url" content="${site.url}${socialImage}">
+  ${socialPreview?.imageType ? `<meta property="og:image:type" content="${esc(socialPreview.imageType)}">` : ""}
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="${esc(socialImageAlt ?? socialTitle)}">
