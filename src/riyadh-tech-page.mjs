@@ -185,8 +185,8 @@ function articleSharing(title, url, english = false) {
 }
 
 const featureLocales = { ar: "ar-SA", en: "en-SA" };
-const freelancerStyles = [...styles, "/assets/css/riyadh-tech-freelancers.css?v=20261205-3"];
-const freelancerScripts = [...scripts, "/assets/js/riyadh-tech-freelancers-vote.js?v=20261205-2"];
+const freelancerStyles = [...styles, "/assets/css/riyadh-tech-freelancers.css?v=20261205-4"];
+const freelancerScripts = [...scripts, "/assets/js/riyadh-tech-freelancers-vote.js?v=20261205-3"];
 const pollCopy = {
   ar: {
     title: "تصويت الزوار",
@@ -210,19 +210,15 @@ const pollCopy = {
   },
 };
 
-function freelancerPaths(article, suffix = "") {
+function freelancerPaths(article) {
   const path = articlePath(article);
-  return { ar: path + suffix, en: path + "en/" + suffix };
+  return { ar: path, en: path + "en/" };
 }
 
-function freelancerReaderPoll(article, language, standalone = false) {
+function freelancerReaderPoll(edition, language, voteShare) {
   const english = language === "en";
-  const edition = article.editions[language];
   const copy = pollCopy[language];
-  const heading = standalone ? "h1" : "h2";
-  const votePath = freelancerPaths(article, "vote/")[language];
-  const shareUrl = site.url + votePath;
-  const shareTitle = `${copy.title} · ${edition.title}`;
+  const shareUrl = `${voteShare.url}#reader-poll`;
   const options = edition.profiles.map(({ id, name }, index) => {
     const value = id.slice(language.length + 1);
     return `<label class="rt-poll-choice">
@@ -247,8 +243,7 @@ function freelancerReaderPoll(article, language, standalone = false) {
         <rect x="3.5" y="3.5" width="17" height="17" rx="4"></rect><path d="m8 12 2.5 2.5 5.5-5.5"></path>
       </svg>
       <div class="rt-poll-heading">
-        <${heading} id="reader-poll-title">${copy.title}</${heading}>
-        ${standalone ? `<p class="rt-poll-topic">${esc(edition.title)}</p>` : ""}
+        <h2 id="reader-poll-title">${copy.title}</h2>
         <p class="rt-poll-intro">${copy.intro}</p>
         <p class="rt-poll-about"><a href="${magazine.path}">${copy.magazine}</a> ${copy.about}</p>
       </div>
@@ -270,53 +265,12 @@ function freelancerReaderPoll(article, language, standalone = false) {
       <p>${english ? "Share the vote" : "شارك التصويت"}</p>
       <div class="rt-poll-sharing-actions">
         <button type="button" data-vote-copy hidden>${english ? "Copy vote link" : "نسخ رابط التصويت"}</button>
-        <a href="https://wa.me/?text=${encodeURIComponent(shareTitle + "\n" + shareUrl)}" target="_blank" rel="noopener noreferrer">${english ? "WhatsApp" : "واتساب"}</a>
-        ${standalone
-          ? `<a href="${freelancerPaths(article)[language]}">${english ? "Read the feature" : "اقرأ المقال"}</a>`
-          : `<a href="${votePath}">${english ? "Open the vote page" : "افتح صفحة التصويت"}</a>`}
+        <a href="https://wa.me/?text=${encodeURIComponent(voteShare.title + "\n" + shareUrl)}" target="_blank" rel="noopener noreferrer">${english ? "WhatsApp" : "واتساب"}</a>
+        <a href="${esc(shareUrl)}">${english ? "Vote link" : "رابط التصويت"}</a>
         <span role="status" data-vote-copy-status></span>
       </div>
     </div>
   </section>`;
-}
-
-export function magazineFeaturePollModel(article, language) {
-  const english = language === "en";
-  const copy = pollCopy[language];
-  const edition = article.editions[language];
-  const articleRoute = freelancerPaths(article)[language];
-  const alternatePath = freelancerPaths(article, "vote/");
-  const path = alternatePath[language];
-  const breadcrumbs = [
-    { name: copy.magazine, path: magazine.path },
-    { name: edition.title, path: articleRoute },
-    { name: copy.title, path },
-  ];
-  const schema = {
-    "@type": "BreadcrumbList", "@id": site.url + path + "#breadcrumb",
-    itemListElement: breadcrumbs.map((item, index) => ({
-      "@type": "ListItem", position: index + 1, name: item.name, item: site.url + item.path,
-    })),
-  };
-  return {
-    title: `${copy.title} · ${edition.title}`,
-    description: `${copy.intro} ${copy.prompt}.`,
-    path, language, alternatePath, locales: featureLocales,
-    active: "magazine", type: "website", dateModified: articleModifiedAt(article),
-    styles: freelancerStyles, scripts: freelancerScripts,
-    shareImage: `/assets/og/riyadh-tech-freelancers-vote-${language}.png`, shareImageAlt: copy.shareAlt,
-    metaAuthor: magazine.name, schema: [periodical, schema],
-    head: `<link rel="alternate" type="application/rss+xml" title="${magazine.name}" href="${magazine.path}feed.xml">`,
-    body: `<div class="rt-magazine rt-article-page rt-freelancers rt-poll-page" data-motion="off"><div class="container">
-      <nav class="rt-crumbs" aria-label="${english ? "Breadcrumbs" : "مسار التنقل"}"><ol>
-        ${breadcrumbs.slice(0, -1).map(item => `<li><a href="${item.path}">${esc(item.name)}</a></li>`).join("")}
-        <li><span aria-current="page">${copy.title}</span></li>
-      </ol></nav>
-      <div lang="ar" dir="rtl">${magazineNavigation({ active: article.category })}</div>
-      ${freelancerReaderPoll(article, language, true)}
-      <div lang="ar" dir="rtl">${magazineFooter()}</div>
-    </div></div>`,
-  };
 }
 
 function magazineFeatureModel(article, language) {
@@ -330,6 +284,15 @@ function magazineFeatureModel(article, language) {
   const url = `${site.url}${path}`;
   const image = articleShareImage(article, language);
   const imageAlt = edition.shareImageAlt ?? edition.title;
+  const copy = pollCopy[language];
+  const voteShare = {
+    file: `_share/riyadh-tech-freelancers-vote-${language}/index.html`,
+    url: `${url}?share=vote`,
+    title: `${copy.title} · ${edition.title}`,
+    description: `${copy.intro} ${copy.prompt}.`,
+    image: `/assets/og/riyadh-tech-freelancers-vote-${language}.png`,
+    imageAlt: copy.shareAlt,
+  };
   const category = english ? "Business" : article.categoryLabel;
   const publication = english ? "Riyadh Tech Magazine" : magazine.name;
   const date = english
@@ -379,7 +342,7 @@ function magazineFeatureModel(article, language) {
   return {
     title: edition.title, description: edition.excerpt, path, language, alternatePath, locales,
     active: "magazine", type: "article", shareImage: image, shareImageAlt: imageAlt, dateModified: modified,
-    scripts: freelancerScripts,
+    scripts: freelancerScripts, voteShare,
     styles: freelancerStyles,
     metaAuthor: magazine.name, mainEntity: { "@id": articleId }, schema: [periodical, editor, breadcrumbs, schema, ranking],
     head: `<meta property="article:published_time" content="${published}"><meta property="article:modified_time" content="${modified}"><meta property="article:section" content="${esc(category)}"><link rel="alternate" type="application/rss+xml" title="${magazine.name}" href="${magazine.path}feed.xml">`,
@@ -418,7 +381,7 @@ function magazineFeatureModel(article, language) {
         <div class="rt-prose rt-feature-paper">${edition.body}
           ${articleSharing(edition.title, url, english)}
         </div>
-        ${freelancerReaderPoll(article, language)}
+        ${freelancerReaderPoll(edition, language, voteShare)}
       </article>
       <div lang="ar" dir="rtl">${magazineFooter()}</div>
     </div></div>`,
