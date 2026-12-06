@@ -343,6 +343,10 @@ function magazineFeatureModel(article, language) {
   return {
     title: edition.title, description: edition.excerpt, path, language, alternatePath, locales,
     active: "magazine", type: "article", shareImage: image, shareImageAlt: imageAlt, dateModified: modified,
+    socialPreview: {
+      image: `/assets/og/riyadh-tech-freelancers-mobile-20261206-${language}.jpg`,
+      imageAlt, imageType: "image/jpeg", width: 1200, height: 1200, twitterImage: image,
+    },
     scripts: freelancerScripts, voteShare,
     styles: freelancerStyles,
     metaAuthor: magazine.name, mainEntity: { "@id": articleId }, schema: [periodical, editor, breadcrumbs, schema, ranking],
