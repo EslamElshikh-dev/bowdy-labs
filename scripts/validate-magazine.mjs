@@ -13,7 +13,9 @@ import { site } from "../src/content.mjs";
 
 const root = join(dirname(dirname(fileURLToPath(import.meta.url))), "dist");
 const extraPages = magazineExtraPageModels();
-const englishFeatureRoute = magazineArticleModel(saudiFreelancersArticle, "en").path;
+const featureModels = Object.keys(saudiFreelancersArticle.editions)
+  .map(language => magazineArticleModel(saudiFreelancersArticle, language));
+const englishFeatureRoute = featureModels.find(model => model.language === "en").path;
 const routes = [magazine.path, ...magazineArticles.map(articlePath), englishFeatureRoute, ...extraPages.map(page => page.path)];
 assert.equal(routes.length, new Set(routes).size, "unique magazine routes");
 const unindexed = new Set(extraPages.filter(page => !page.indexable).map(page => page.path));
@@ -21,13 +23,13 @@ const sitemap = await readFile(join(root, "sitemap.xml"), "utf8");
 const deployment = JSON.parse(await readFile(new URL("../vercel.json", import.meta.url), "utf8"));
 const documents = new Map();
 
-async function validateSocialImage(path, route) {
+async function validateSocialImage(path, route, height = 630) {
   assert.ok(path?.startsWith("/assets/og/riyadh-tech"), `${route}: dedicated social image`);
   const image = await readFile(join(root, path.slice(1)));
   const metadata = await sharp(image).metadata();
   assert.equal(metadata.format, path.endsWith(".jpg") ? "jpeg" : "png", `${route}: social image format`);
   assert.equal(metadata.width, 1200, `${route}: social image width`);
-  assert.equal(metadata.height, 630, `${route}: social image height`);
+  assert.equal(metadata.height, height, `${route}: social image height`);
 }
 
 for (const route of routes) {
@@ -46,7 +48,8 @@ for (const route of routes) {
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(ids.length, new Set(ids).size, `${route}: unique DOM IDs`);
   const imagePath = html.match(/<meta property="og:image" content="https:\/\/bowdylabs.com([^"]+)"/)?.[1];
-  await validateSocialImage(imagePath, route);
+  const featurePreview = featureModels.find(model => model.path === route)?.socialPreview;
+  await validateSocialImage(imagePath, route, featurePreview?.height ?? 630);
   for (const match of html.matchAll(/(?:href|src)="(\/[^"?#]*)(?:[?#][^"]*)?"/g)) {
     const path = match[1];
     if (path.startsWith("/_vercel/")) continue; // Vercel injects these routes at runtime.
@@ -66,7 +69,7 @@ for (const route of routes) {
     assert.ok(node, `${route}: correct editorial schema`);
     assert.equal(node.datePublished, articlePublishedAt(article), `${route}: actual magazine publication date`);
     assert.equal(node.dateModified, articleModifiedAt(article), `${route}: actual modification date`);
-    assert.equal(imagePath, articleShareImage(article), `${route}: stable social image`);
+    assert.equal(imagePath, magazineArticleModel(article).socialPreview?.image ?? articleShareImage(article), `${route}: stable social image`);
     assert.equal(node.mainEntityOfPage["@id"], `${site.url}${route}#webpage`, `${route}: article linked to page`);
     if (article.kind === "news") {
       assert.ok(article.eventDate < articlePublishedAt(article), `${route}: source event precedes publication`);
@@ -104,12 +107,17 @@ for (const article of magazineArticles.filter(item => item.slug === "saudi-freel
     }
     assert.ok(html.includes(`<h1>${esc(edition.title)}</h1>`), `${route}: editorial title`);
     assert.ok(html.includes(`<meta name="description" content="${esc(edition.excerpt)}">`), `${route}: description`);
-    assert.ok(html.includes(`<meta property="og:image" content="${image}">`), `${route}: localized OG cover`);
+    const { socialPreview, voteShare } = magazineArticleModel(article, language);
+    const socialImage = site.url + socialPreview.image;
+    assert.ok(html.includes(`<meta property="og:image" content="${socialImage}">`), `${route}: localized mobile OG cover`);
+    assert.ok(html.includes('<meta property="og:image:width" content="1200">'), `${route}: square OG width`);
+    assert.ok(html.includes('<meta property="og:image:height" content="1200">'), `${route}: square OG height`);
+    assert.ok(html.includes('<meta property="og:image:type" content="image/jpeg">'), `${route}: square JPEG declaration`);
+    await validateSocialImage(socialPreview.image, route, 1200);
     assert.ok(html.includes(`<meta name="twitter:image" content="${image}">`), `${route}: localized social cover`);
     assert.ok(html.includes(`<img src="${imagePath}" alt="${esc(edition.shareImageAlt)}" width="1200" height="630"`), `${route}: accessible heading cover`);
     await validateSocialImage(imagePath, route);
     assert.doesNotMatch(html, /(?:search-performance|class="search-table"|≈7,520|≈4,160|≈6,300)/u, `${route}: removed search reports`);
-    const { voteShare } = magazineArticleModel(article, language);
     const shareUrl = new URL(voteShare.url);
     assert.equal(shareUrl.pathname, route, `${route}: share link opens the same article`);
     assert.equal(shareUrl.searchParams.get("share"), "vote", `${route}: share link selects the ballot preview`);
@@ -131,7 +139,9 @@ for (const article of magazineArticles.filter(item => item.slug === "saudi-freel
     assert.ok(previewHtml.includes('<meta name="robots" content="noindex, follow">'), `${route}: share preview is excluded from indexing`);
     assert.ok(previewHtml.includes(`<meta property="og:url" content="${esc(voteShare.url)}">`), `${route}: social preview URL`);
     assert.notEqual(voteShare.image, imagePath, `${route}: artwork for sharing the vote`);
+    assert.notEqual(voteShare.image, socialPreview.image, `${route}: article and vote artwork have separate URLs`);
     await validateSocialImage(voteShare.image, route);
+    assert.ok(previewHtml.includes('<meta property="og:image:height" content="630">'), `${route}: ballot image declares its wide dimensions`);
     assert.ok(previewHtml.includes(`<meta property="og:image" content="${site.url}${voteShare.image}">`), `${route}: vote social image`);
     assert.ok(previewHtml.includes(`<meta name="twitter:image" content="${site.url}${voteShare.image}">`), `${route}: vote X image`);
     assert.ok(previewHtml.includes(`<meta property="og:image:secure_url" content="${site.url}${voteShare.image}">`), `${route}: HTTPS preview image`);
