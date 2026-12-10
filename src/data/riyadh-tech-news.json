@@ -4337,6 +4337,45 @@
         "عرض فريق Color على مدونة Hugging Face كيف أعاد بناء نظام المحادثة الصوتية في النسخة التجريبية من مساعده. عند توقف المستخدم لحظة، يحلل نموذج Smart Turn الصوت، بالتوازي مع اكتمال تفريغ الكلام، ليقرر المساعد إن كان وقت الرد قد حان.",
         "في اختبار شغّل فيه الفريق التسجيلات نفسها على النظامين، تراجعت نسبة الحالات التي ردّ فيها المساعد قبل أن يواصل المتحدث كلامه من 33٪ إلى 25٪. ويستخدم النظام Qwen3-TTS لتوليد الردود الصوتية ونموذج Charsiu لمزامنة حركة شفاه الشخصية الرقمية مع الكلام."
       ]
+    },
+    {
+      "sourceId": "google-ai",
+      "sourceUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/",
+      "sourceTitle": "Accurate, robust transcription for real-world audio",
+      "eventDate": "2026-12-10",
+      "publishedAt": "2026-12-10T20:48:21+03:00",
+      "title": "Google تطلق نموذجين من Gemini لتفريغ المكالمات والتسجيلات الصوتية",
+      "excerpt": "يدعم Gemini Transcribe Live 1 التفريغ المباشر بـ88 لغة، بينما يعالج Gemini Transcribe 1 تسجيلات تصل إلى ثماني ساعات ويضيف توقيت كل كلمة.",
+      "paragraphs": [
+        "أعلنت Google نموذجين لتحويل الكلام إلى نص عبر Gemini API وGoogle AI Studio. صُمم Gemini Transcribe Live 1 للتفريغ أثناء المكالمات وتشغيل الوكلاء الصوتيين، ويدعم 88 لغة ويتعامل مع صوت الهاتف وضوضاء الخلفية.",
+        "يعالج Gemini Transcribe 1 التسجيلات المسبقة التي تصل مدتها إلى ثماني ساعات، ويحدد توقيت الكلمات. ووفق Google، يمكنه تمييز ما يصل إلى ثمانية متحدثين في التسجيلات الأقصر من 15 دقيقة. ويتيح النموذجان إضافة ما يصل إلى ألف مصطلح مخصص لتحسين التعرف على الأسماء والمفردات المتخصصة."
+      ]
+    },
+    {
+      "sourceId": "google-ai",
+      "sourceUrl": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
+      "sourceTitle": "New updates to SynthID Detector",
+      "eventDate": "2026-12-10",
+      "publishedAt": "2026-12-10T20:48:21+03:00",
+      "title": "Google تجمع فحص بيانات C2PA وعلامات SynthID في أداة واحدة",
+      "excerpt": "تفحص SynthID Detector بيانات منشأ المحتوى والعلامات المائية في الصور والفيديو والصوت، وتتيح Google Cloud واجهة Verify AI للصور.",
+      "paragraphs": [
+        "حدّثت Google أداة SynthID Detector لتفحص الصور ومقاطع الفيديو والتسجيلات الصوتية المرفوعة بحثًا عن بيانات منشأ المحتوى وفق معيار C2PA، إلى جانب علامات SynthID المائية غير المرئية. ويشمل الفحص علامات من Google وشركاء منهم OpenAI وNVIDIA وApple وHeyGen.",
+        "أعلنت Google Cloud أيضًا الإتاحة العامة لواجهة Verify AI للصور. تجمع الواجهة التحقق من بيانات C2PA مع رصد الصور المولدة بالذكاء الاصطناعي، بحيث يمكن للتطبيقات الحصول على هذه الإشارات في طلب واحد."
+      ]
+    },
+    {
+      "sourceId": "google-ai",
+      "sourceUrl": "https://blog.google/innovation-and-ai/technology/ai/playground-expansion/",
+      "sourceTitle": "Playground is expanding to more countries and languages around the world.",
+      "eventDate": "2026-12-10",
+      "publishedAt": "2026-12-10T20:48:21+03:00",
+      "title": "Google توسّع إتاحة أداة Playground لإنشاء الألعاب بالوصف النصي",
+      "excerpt": "توسّع Google إتاحة Playground إلى أكثر من 30 دولة جديدة مع دعم أكثر من 40 لغة. تتيح الأداة إنشاء ألعاب ومشاركتها من المتصفح.",
+      "paragraphs": [
+        "أعلنت Google توسيع إتاحة Playground، وهي أداة تحول الوصف النصي إلى لعبة قابلة للتشغيل من المتصفح دون كتابة الشيفرة. يشمل التوسع أكثر من 30 دولة جديدة، منها الهند وكندا والأرجنتين، مع دعم أكثر من 40 لغة.",
+        "يستطيع المستخدم إنشاء لعبة على الهاتف أو الحاسوب ومشاركتها برابط مباشر أو نشرها للمجتمع، كما يمكنه تجربة ألعاب منشورة من قسم Explore. وكانت Google قد أطلقت الأداة في الولايات المتحدة في أكتوبر 2026."
+      ]
     }
   ]
 }
