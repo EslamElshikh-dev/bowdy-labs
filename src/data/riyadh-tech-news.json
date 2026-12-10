@@ -4220,6 +4220,19 @@
         "أطلقت Google برنامجًا تجريبيًا يتيح لأصحاب الاشتراكات الشخصية المؤهلة ربط Google AI Ultra بأدوات Amp وfx من Vercel وHermes Agent وomp وOpenClaw وOpenCode وPi. ويستمر البرنامج حتى 9 يناير 2027 في البلدان والمناطق التي تتوفر فيها خطة Ultra وواجهة Gemini API.",
         "تشمل النماذج المتاحة Gemini 4 Neon وCarbon وHydrogen، إضافة إلى Gemini 3.5 Flash-Lite. وللأدوات الخارجية حصة شهرية مستقلة عن حدود الاستخدام في Antigravity وتطبيق Gemini وGoogle AI Studio. ويمنح الربط الأدوات صلاحية إرسال طلبات إلى النماذج فقط."
       ]
+    },
+    {
+      "sourceId": "google-ai",
+      "sourceUrl": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/ai-planet-accelerator-demo-day-2026/",
+      "sourceTitle": "These organizations are applying AI to climate and nature solutions",
+      "eventDate": "2026-12-10",
+      "publishedAt": "2026-12-10T10:46:42+03:00",
+      "title": "فرق مسرّعة غوغل ديب مايند تعرض تطبيقات ميدانية للزراعة وحماية الطبيعة",
+      "excerpt": "عرضت 16 جهة في سنغافورة نتائج تطبيقات تستخدم الذكاء الاصطناعي لتقديم الإرشاد الزراعي ورسم خرائط الغطاء الأرضي ومراقبة غابات المانغروف ورصد الطيور.",
+      "paragraphs": [
+        "عرضت غوغل في سنغافورة نتائج الدورة الأولى من مسرّعة «AI for the Planet» التابعة لديب مايند. شارك فيها 16 فريقًا من آسيا والمحيط الهادئ، وتقول غوغل إن الفرق شغّلت حلولها في تجارب ميدانية أو في استخدام فعلي.",
+        "في إندونيسيا، يتلقى مساعد Edufarmers صور المحاصيل والرسائل الصوتية ويرسل إرشادات زراعية وتنبيهات تستند إلى توقعات الطقس. واستخدم فريق Kumi Analytics نموذج AlphaEarth Foundations مع Gemini لإعداد خريطة للغطاء الأرضي في بنغلاديش، فيما وظّفت TelePIX صور الأقمار الصناعية لمتابعة غابات المانغروف شهريًا وتحويل نتائج الرصد إلى تنبيهات مفهومة."
+      ]
     }
   ]
 }
