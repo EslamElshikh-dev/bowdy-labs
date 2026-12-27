@@ -1,4 +1,5 @@
 import { mkdir, readFile, writeFile, readdir } from "node:fs/promises";
+import { addCampaignContact } from "../src/campaign-contact.mjs";
 import { site, services } from "../src/content.mjs";
 import { serviceCopy } from "../src/commercial-pages.mjs";
 import { businessSystems, systemsUi, systemsDate } from "../src/business-systems-content.mjs";
@@ -85,7 +86,7 @@ for (const lang of ["ar", "en"]) {
     const html = (await read(path))
       .replace(/(href="\/(?:en\/)?contact\/\?service=[a-z-]+)"/g, '$1#project-brief"')
       .replace(/(class="floating-whatsapp" href=")[^"]+"/, (_, prefix) => prefix + site.whatsapp + "?text=" + encodeURIComponent(message) + '"');
-    await save(path, html);
+    await save(path, lang === "ar" ? addCampaignContact(html, service.slug, site.phone, site.whatsapp) : html);
   }
   let home = await read(prefix + "index.html");
   const marker = '<section class="section-pad positioning-section" id="governance">';
@@ -133,4 +134,3 @@ async function refreshScripts(dir = dist) {
 }
 await refreshScripts();
 console.log("Built eight bilingual business-system pages, a service hub, homepage discovery and scoped contact handoff.");
-

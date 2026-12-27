@@ -1,0 +1,35 @@
+.campaign-contact .hero-actions,
+.campaign-contact .bs-hero-actions {
+  margin-block: 1rem .5rem;
+}
+.campaign-contact + :is(.hero-actions, .bs-hero-actions) {
+  margin-block: .25rem .75rem;
+  gap: .35rem 1rem;
+}
+.campaign-contact + :is(.hero-actions, .bs-hero-actions) > a {
+  min-height: 44px;
+  min-width: 0;
+  padding: .25rem;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+  font-size: .9rem;
+}
+@media (max-width: 420px) {
+  .campaign-contact :is(.hero-actions, .bs-hero-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: .5rem;
+  }
+  .campaign-contact a {
+    flex: 1 1 8rem;
+    min-width: 0;
+    padding-inline: .6rem;
+    justify-content: center;
+    text-align: center;
+  }
+}
