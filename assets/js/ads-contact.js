@@ -1,8 +1,25 @@
 (() => {
   "use strict";
-  const { phone, whatsapp, briefServices } = document.currentScript.dataset;
+  const { phone, whatsapp, briefServices, campaignSitelink } = document.currentScript.dataset;
   const query = new URLSearchParams(window.location.search);
   if (briefServices && !briefServices.split(" ").includes(query.get("service"))) return;
+  if (campaignSitelink) {
+    if (query.get("utm_source") !== "google" || query.get("utm_medium") !== "cpc") return;
+    const services = new Map([
+      ["bowdy_riyadh_crm", "crm-development"], ["bowdy_riyadh_chatbots", "ai-chatbots"],
+      ["bowdy_riyadh_maps", "google-business-profile"], ["bowdy_riyadh_web", "web-development"],
+      ["bowdy_riyadh_agents", "ai-agents"],
+    ]);
+    const service = services.get(query.get("utm_campaign"));
+    if (!service) return;
+    // Keep the brief relevant without forwarding ad or customer identifiers in its URL.
+    for (const link of document.querySelectorAll("a[href]")) {
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname !== "/contact/" || url.search) continue;
+      url.searchParams.set("service", service);
+      link.href = url.href;
+    }
+  }
   const tagId = phone.split("/")[0];
   const en = document.documentElement.lang.startsWith("en");
   const key = "bowdy.ads-measurement";
