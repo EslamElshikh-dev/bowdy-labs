@@ -37,6 +37,18 @@ const journeys = {
   }
 };
 
+export function addCampaignMeasurement(html, path, phone, whatsapp) {
+  if (!phone || !whatsapp) return html;
+  const services = Object.keys(journeys);
+  const onBrief = path === "contact/index.html";
+  if (!onBrief && !services.some(slug => path === "services/" + slug + "/index.html")) return html;
+  const filter = onBrief ? ' data-brief-services="' + services.join(" ") + '"' : "";
+  const assets = '<link rel="stylesheet" href="/assets/css/ads-consent.css?v=20261124-contact2">' +
+    '<script defer src="/assets/js/ads-contact.js?v=20261226-scoped" data-phone="' + phone +
+    '" data-whatsapp="' + whatsapp + '"' + filter + '></script>';
+  return html.replace("</head>", assets + "</head>");
+}
+
 export function addCampaignContact(html, service, phone, whatsapp) {
   const journey = journeys[service];
   if (!journey) return html;
