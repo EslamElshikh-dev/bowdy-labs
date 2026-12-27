@@ -1,6 +1,8 @@
 (() => {
   "use strict";
-  const { phone, whatsapp } = document.currentScript.dataset;
+  const { phone, whatsapp, briefServices } = document.currentScript.dataset;
+  const query = new URLSearchParams(window.location.search);
+  if (briefServices && !briefServices.split(" ").includes(query.get("service"))) return;
   const tagId = phone.split("/")[0];
   const en = document.documentElement.lang.startsWith("en");
   const key = "bowdy.ads-measurement";

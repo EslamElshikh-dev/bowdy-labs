@@ -1,5 +1,5 @@
 import { mkdir, readFile, writeFile, readdir } from "node:fs/promises";
-import { addCampaignContact } from "../src/campaign-contact.mjs";
+import { addCampaignContact, addCampaignMeasurement } from "../src/campaign-contact.mjs";
 import { site, services } from "../src/content.mjs";
 import { serviceCopy } from "../src/commercial-pages.mjs";
 import { businessSystems, systemsUi, systemsDate } from "../src/business-systems-content.mjs";
@@ -22,7 +22,6 @@ if ((phoneAction || whatsappAction) && (!destination.test(phoneAction) || !desti
     phoneAction === whatsappAction || phoneAction.split("/")[0] !== whatsappAction.split("/")[0])) {
   throw new Error("Provide two distinct Bowdy contact conversion labels from the same Google Ads tag.");
 }
-const adsScript = phoneAction ? `<link rel="stylesheet" href="/assets/css/ads-consent.css?v=20261124-contact2"><script defer src="/assets/js/ads-contact.js?v=20261124-contact2" data-phone="${phoneAction}" data-whatsapp="${whatsappAction}"></script>` : "";
 const graphOf = html => JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
 
 function serviceNode(service, lang, url) {
@@ -125,9 +124,7 @@ async function refreshScripts(dir = dist) {
       let html = await readFile(file, "utf8");
       html = html.replace(/src="\/assets\/js\/main\.js(?:\?[^"]*)?"/g, 'src="/assets/js/main.js?v=20261124-contact2"')
         .replace(/src="\/assets\/js\/contact-en\.js(?:\?[^"]*)?"/g, 'src="/assets/js/contact-en.js?v=20261124-contact2"');
-      if (adsScript && html.includes('src="/assets/js/analytics.js') && !file.pathname.includes("/alarjancrm/")) {
-        html = html.replace("</head>", adsScript + "</head>");
-      }
+      html = addCampaignMeasurement(html, file.pathname.slice(dist.pathname.length), phoneAction, whatsappAction);
       await writeFile(file, html);
     }
   }
