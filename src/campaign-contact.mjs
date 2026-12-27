@@ -37,14 +37,22 @@ const journeys = {
   }
 };
 
+const sitelinkPages = new Set([
+  "experience/index.html", "agents/index.html", "work/index.html",
+  "work/tawod/index.html", "work/ameen/index.html", "work/alargan-crm/index.html",
+]);
+
 export function addCampaignMeasurement(html, path, phone, whatsapp) {
   if (!phone || !whatsapp) return html;
   const services = Object.keys(journeys);
   const onBrief = path === "contact/index.html";
-  if (!onBrief && !services.some(slug => path === "services/" + slug + "/index.html")) return html;
-  const filter = onBrief ? ' data-brief-services="' + services.join(" ") + '"' : "";
+  const onSitelink = sitelinkPages.has(path);
+  if (!onSitelink && !onBrief && !services.some(slug => path === "services/" + slug + "/index.html")) return html;
+  let filter = "";
+  if (onSitelink) filter = ' data-campaign-sitelink="true"';
+  if (onBrief) filter = ' data-brief-services="' + services.join(" ") + '"';
   const assets = '<link rel="stylesheet" href="/assets/css/ads-consent.css?v=20261124-contact2">' +
-    '<script defer src="/assets/js/ads-contact.js?v=20261226-scoped" data-phone="' + phone +
+    '<script defer src="/assets/js/ads-contact.js?v=20261227-sitelinks" data-phone="' + phone +
     '" data-whatsapp="' + whatsapp + '"' + filter + '></script>';
   return html.replace("</head>", assets + "</head>");
 }
