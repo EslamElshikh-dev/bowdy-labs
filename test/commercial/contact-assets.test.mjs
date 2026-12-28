@@ -12,7 +12,7 @@ for (const language of ["ar", "en"]) {
     assert.ok(scripts.includes("/assets/js/analytics.js?v=20261124-contact2"));
     const changedScripts = ["main.js", ...(language === "en" ? ["contact-en.js"] : [])];
     for (const file of changedScripts) {
-      assert.ok(scripts.includes(`/assets/js/${file}?v=20261124-contact2`), `${file} must bypass previously cached immutable versions`);
+      assert.ok(scripts.includes(`/assets/js/${file}?v=20261228-ref`), `${file} must bypass previously cached immutable versions`);
       const source = await read("assets/js/" + file);
       assert.ok(source.includes(file === "main.js" ? "فتح الرسالة يدويًا" : "Open your message manually"));
     }

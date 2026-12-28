@@ -232,6 +232,7 @@
         ...(agentNames[selectedAgent] ? [`الوكيل المقترح: ${agentNames[selectedAgent]}`] : []),
         "الهدف والوضع الحالي:",
         goal,
+        ...(form.dataset?.bowdyCampaignReference ? ["", form.dataset.bowdyCampaignReference] : []),
       ].join("\n");
       const url = `https://wa.me/${PRIMARY_PHONE}?text=${encodeURIComponent(message)}`;
       const status = form.querySelector(".form-status");

@@ -42,6 +42,7 @@
       `Requested capability: ${serviceNames[service] || service}`,
       "Goal and current state:",
       goal,
+      ...(form.dataset?.bowdyCampaignReference ? ["", form.dataset.bowdyCampaignReference] : []),
     ].join("\n");
 
     const url = `https://wa.me/${PRIMARY_PHONE}?text=${encodeURIComponent(message)}`;

@@ -1,5 +1,5 @@
 import { mkdir, readFile, writeFile, readdir } from "node:fs/promises";
-import { addCampaignContact, addCampaignMeasurement } from "../src/campaign-contact.mjs";
+import { addCampaignContact, addCampaignMeasurement, addCampaignReference } from "../src/campaign-contact.mjs";
 import { site, services } from "../src/content.mjs";
 import { serviceCopy } from "../src/commercial-pages.mjs";
 import { businessSystems, systemsUi, systemsDate } from "../src/business-systems-content.mjs";
@@ -105,8 +105,8 @@ for (const lang of ["ar", "en"]) {
     ? "<section><h2>Business-system examples and planning choices</h2><p>The interactive CRM, booking, dashboard and chatbot examples use synthetic data and run locally in your browser. They do not create real requests or appointments or send example conversations to an AI provider. The scope planner can download a text brief locally. Its non-personal service, current-tool and approval choices can be carried to the contact page in the URL. You can edit the brief before preparing and sending your message in WhatsApp. Interaction analytics use predefined service and action categories, without brief text or personal contact information.</p></section>"
     : "<section><h2>نماذج أنظمة الأعمال واختيارات النطاق</h2><p>تستخدم نماذج CRM والحجز واللوحات والشات بوت بيانات تجريبية، وتعمل محليًا داخل متصفحك. لا تنشئ طلبات أو حجوزات حقيقية، ولا ترسل محادثات النموذج إلى مزوّد ذكاء اصطناعي. يمكن تنزيل ملخص النطاق كملف نصي محلي. وقد تنتقل اختيارات الخدمة والأدوات والموافقة غير الشخصية إلى صفحة التواصل داخل الرابط. تستطيع تعديل الملخص قبل تجهيز الرسالة وإرسالها بنفسك في واتساب. يستخدم قياس التفاعل تصنيفات محددة للخدمة والإجراء دون نص الملخص أو معلومات الاتصال الشخصية.</p></section>";
   const contactPrivacy = lang === "en"
-    ? "<section><h2>Contact preferences and measurement</h2><p>When you switch the contact form’s language, the name, service and brief can be held temporarily in this tab to restore your draft. With your permission, Google Ads may use cookies to attribute call and WhatsApp clicks to an ad. It receives the click type and an anonymous request ID. Your name and brief are excluded. A click shows an attempt to contact us. You can change your choice in the footer when ad measurement is enabled.</p></section>"
-    : "<section><h2>تفضيلات التواصل وقياس الإعلانات</h2><p>عند تبديل لغة نموذج التواصل، يُحفظ الاسم والخدمة والملخص مؤقتًا في علامة التبويب لاستعادة المسودة. بموافقتك، قد تستخدم إعلانات Google ملفات ارتباط لنَسب نقرات الاتصال وواتساب إلى الإعلان. يُرسل نوع النقرة ومعرّف عشوائي للمحاولة، ويظل اسمك ونص ملخصك خارج بيانات القياس. تدل النقرة على محاولة للتواصل. يمكنك تغيير اختيارك من أسفل الصفحة عند تفعيل القياس.</p></section>";
+    ? "<section><h2>Contact preferences and measurement</h2><p>When you switch the contact form’s language, the name, service and brief can be held temporarily in this tab to restore your draft. With your permission, Google Ads may use cookies to attribute call and WhatsApp clicks to an ad. It receives the click type and an anonymous request ID. Your name and brief are excluded. With your permission, our campaign links can add a public campaign reference to your WhatsApp draft. You can remove it before sending. A click shows an attempt to contact us. You can change your choice in the footer when ad measurement is enabled.</p></section>"
+    : "<section><h2>تفضيلات التواصل وقياس الإعلانات</h2><p>عند تبديل لغة نموذج التواصل، يُحفظ الاسم والخدمة والملخص مؤقتًا في علامة التبويب لاستعادة المسودة. بموافقتك، قد تستخدم إعلانات Google ملفات ارتباط لنَسب نقرات الاتصال وواتساب إلى الإعلان. يُرسل نوع النقرة ومعرّف عشوائي للمحاولة، ويظل اسمك ونص ملخصك خارج بيانات القياس. وبموافقتك قد يضيف رابط الحملة رمزًا عامًا للحملة إلى مسودة واتساب. يمكنك حذف الرمز قبل الإرسال. تدل النقرة على محاولة للتواصل. يمكنك تغيير اختيارك من أسفل الصفحة عند تفعيل القياس.</p></section>";
   privacy = privacy.replace('<div class="commercial-legal-additions">', '<div class="commercial-legal-additions">' + privacySection + contactPrivacy);
   await save(privacyPath, privacy);
 }
@@ -122,9 +122,10 @@ async function refreshScripts(dir = dist) {
     if (entry.isDirectory()) await refreshScripts(file);
     else if (entry.name.endsWith(".html")) {
       let html = await readFile(file, "utf8");
-      html = html.replace(/src="\/assets\/js\/main\.js(?:\?[^"]*)?"/g, 'src="/assets/js/main.js?v=20261124-contact2"')
-        .replace(/src="\/assets\/js\/contact-en\.js(?:\?[^"]*)?"/g, 'src="/assets/js/contact-en.js?v=20261124-contact2"');
+      html = html.replace(/src="\/assets\/js\/main\.js(?:\?[^"]*)?"/g, 'src="/assets/js/main.js?v=20261228-ref"')
+        .replace(/src="\/assets\/js\/contact-en\.js(?:\?[^"]*)?"/g, 'src="/assets/js/contact-en.js?v=20261228-ref"');
       html = addCampaignMeasurement(html, file.pathname.slice(dist.pathname.length), phoneAction, whatsappAction);
+      html = addCampaignReference(html, file.pathname.slice(dist.pathname.length));
       await writeFile(file, html);
     }
   }

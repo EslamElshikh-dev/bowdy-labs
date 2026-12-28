@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
-async function contactHarness(language, { valid = true, popupThrows = false } = {}) {
+async function contactHarness(language, { valid = true, popupThrows = false, reference = "" } = {}) {
   const opens = [];
   const signals = [];
   const fields = { name: { value: "شركة & تجربة" }, service: { value: "" }, goal: { value: "ربط المبيعات\nومتابعة العملاء <مهم>" } };
@@ -15,7 +15,7 @@ async function contactHarness(language, { valid = true, popupThrows = false } = 
   };
   let onSubmit;
   const form = {
-    elements: fields,
+    elements: fields, dataset: { bowdyCampaignReference: reference },
     dispatchEvent(event) { signals.push(event.type); },
     reportValidity: () => valid,
     addEventListener(event, handler) { if (event === "submit") onSubmit = handler; },
@@ -48,6 +48,14 @@ async function contactHarness(language, { valid = true, popupThrows = false } = 
 }
 
 for (const language of ["ar", "en"]) {
+  test(language + " keeps the campaign reference in both ways of opening the draft", async () => {
+    const reference = language === "ar" ? "مرجع الحملة BW-CRM" : "Campaign reference BW-CRM";
+    const h = await contactHarness(language, { reference });
+    h.submit();
+    const url = h.opens[0][0];
+    assert.equal(h.status.children[0].href, url);
+    assert.ok(new URL(url).searchParams.get("text").endsWith("\n\n" + reference));
+  });
   test(`${language}: WhatsApp handoff keeps the prepared brief when no window handle is returned`, async () => {
     const h = await contactHarness(language);
     assert.equal(h.fields.service.value, "crm-development");

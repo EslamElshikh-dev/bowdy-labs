@@ -22,17 +22,21 @@
   }
   const tagId = phone.split("/")[0];
   const en = document.documentElement.lang.startsWith("en");
-  const key = "bowdy.ads-measurement";
+  const legacyKey = "bowdy.ads-measurement";
+  const key = "bowdy.ads-measurement.v2";
   let choice;
-  try { choice = localStorage.getItem(key); } catch { /* A choice can still last for this page. */ }
+  try {
+    choice = localStorage.getItem(key);
+    if (!choice && localStorage.getItem(legacyKey) === "denied") choice = "denied";
+  } catch { /* A choice can still last for this page. */ }
 
   const banner = document.createElement("section");
   banner.className = "ads-consent";
   banner.setAttribute("aria-label", en ? "Ad measurement preferences" : "تفضيلات قياس الإعلانات");
   const copy = document.createElement("span");
   copy.textContent = en
-    ? "May we use Google Ads cookies to measure clicks on our call and WhatsApp buttons?"
-    : "هل تسمح باستخدام ملفات ارتباط Google Ads لقياس نقرات الاتصال وواتساب؟";
+    ? "May we measure call and WhatsApp clicks with Google Ads cookies and add a removable campaign reference to WhatsApp drafts?"
+    : "هل تسمح بقياس ضغطات الاتصال وواتساب بملفات ارتباط Google Ads، وإضافة رمز الحملة إلى مسودة واتساب؟ يمكنك حذف الرمز قبل الإرسال.";
   const footer = document.querySelector(".footer-legal");
   function button(label, action) {
     const control = document.createElement("button");
@@ -72,9 +76,13 @@
   }
   function choose(allowed) {
     choice = allowed ? "granted" : "denied";
-    try { localStorage.setItem(key, choice); } catch { /* Retain the in-memory choice. */ }
+    try {
+      localStorage.setItem(key, choice);
+      localStorage.setItem(legacyKey, choice);
+    } catch { /* Retain the in-memory choice. */ }
     if (allowed) start();
     else if (loaded) tag("consent", "update", consent(false));
+    window.dispatchEvent?.(new CustomEvent("bowdy:ads-choice", { detail: allowed }));
     banner.hidden = true;
     if (reopened) preferences.focus();
   }
