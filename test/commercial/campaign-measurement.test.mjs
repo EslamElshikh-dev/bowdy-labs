@@ -72,7 +72,7 @@ test("only the six Arabic sitelink paths get the paid-landing marker", () => {
   for (const path of sitelinks) {
     const html = addCampaignMeasurement(page, path + "/index.html", phone, whatsapp);
     assert.match(html, /data-campaign-sitelink="true"/);
-    assert.match(html, /ads-contact\.js\?v=20261227-sitelinks/);
+    assert.match(html, /ads-contact\.js\?v=20261228-ref/);
     assert.equal(addCampaignMeasurement(page, "en/" + path + "/index.html", phone, whatsapp), page);
   }
   assert.equal(addCampaignMeasurement(page, "work/unrelated/index.html", phone, whatsapp), page);
